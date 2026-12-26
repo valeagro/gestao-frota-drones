@@ -1,0 +1,3177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGROVALE • Gestão de Frota de Drones Agrícolas</title>
+  <meta name="description" content="Sistema de gestão de frota de drones agrícolas Agrovale: frota, baterias, almoxarifado, manutenções, preventiva e compras." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            agro: {
+              950: '#08261c',
+              900: '#0F3D2E',
+              800: '#14533e',
+              700: '#166534',
+              600: '#059669',
+              500: '#10b981',
+              100: '#d1fae5',
+              50: '#ecfdf5',
+            },
+            safra: {
+              600: '#D97706',
+              500: '#F59E0B',
+              100: '#FEF3C7',
+              50: '#FFFBEB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-full { width: 100% !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#F8FAFC] text-slate-800 antialiased selection:bg-agro-900 selection:text-white">
+
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Backdrop da Sidebar Mobile -->
+    <div id="mobile-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- Barra Lateral de Navegação -->
+    <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-50 w-72 bg-[#0F3D2E] text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col justify-between border-r border-emerald-950/80 shadow-xl lg:shadow-none">
+      <div>
+        <!-- Cabeçalho da Marca -->
+        <div class="p-6 border-b border-emerald-800/60 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-emerald-700 flex items-center justify-center shadow-lg border border-emerald-400/30">
+              <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="2.2" />
+                <path d="M5 5l4.5 4.5M19 5l-4.5 4.5M5 19l4.5 -4.5M19 19l-4.5 -4.5" />
+                <circle cx="5" cy="5" r="2.5" />
+                <circle cx="19" cy="5" r="2.5" />
+                <circle cx="5" cy="19" r="2.5" />
+                <circle cx="19" cy="19" r="2.5" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold tracking-wider text-lg text-white">AGROVALE</span>
+                <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-[#D97706] text-white">AERO</span>
+              </div>
+              <p class="text-xs text-emerald-200/80 font-medium">Gestão de Frota DJI Agras</p>
+            </div>
+          </div>
+          <button onclick="toggleSidebar(false)" class="lg:hidden p-2 rounded-lg text-emerald-200 hover:bg-emerald-800" aria-label="Fechar menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Status de Sincronização Local -->
+        <div class="px-5 pt-4 pb-2">
+          <div class="bg-emerald-950/60 border border-emerald-800/70 rounded-xl p-3 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="relative flex h-2.5 w-2.5">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#D97706]"></span>
+              </span>
+              <div>
+                <p class="text-xs font-semibold text-white">Safra • Pulverização</p>
+                <p class="text-[11px] text-emerald-300/75">Dados salvos localmente</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-mono font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30">SYNC</span>
+          </div>
+        </div>
+
+        <!-- Menu de Navegação -->
+        <nav class="p-4 space-y-1" id="nav-menu">
+          <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+              Dashboard Executivo
+            </span>
+          </button>
+
+          <button data-tab="drones" onclick="switchTab('drones')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+              Frota de Drones
+            </span>
+            <span id="nav-badge-drones" class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-200">3</span>
+          </button>
+
+          <button data-tab="batteries" onclick="switchTab('batteries')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></svg>
+              Baterias &amp; Rodízio
+            </span>
+            <span id="nav-badge-bat" class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">7 Crít.</span>
+          </button>
+
+          <button data-tab="inventory" onclick="switchTab('inventory')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+              Almoxarifado &amp; Peças
+            </span>
+            <span id="nav-badge-parts" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-200">0</span>
+          </button>
+
+          <button data-tab="maintenance" onclick="switchTab('maintenance')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+              Manutenções &amp; Alertas
+            </span>
+            <span id="nav-badge-maint" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#D97706] text-white">2</span>
+          </button>
+
+          <button data-tab="preventive" onclick="switchTab('preventive')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 15l2 2 4-4"/></svg>
+              Preventiva
+            </span>
+            <span id="nav-badge-prev" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">0</span>
+          </button>
+
+          <button data-tab="procurement" onclick="switchTab('procurement')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+            <span class="flex items-center gap-3">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+              Compras
+            </span>
+            <span id="nav-badge-req" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950">0</span>
+          </button>
+        </nav>
+        <div class="px-4 pb-2">
+          <button onclick="openPhotoModal()" class="w-full flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl text-sm font-bold bg-[#D97706] hover:bg-amber-700 text-white shadow-md transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            Registrar bateria por foto
+          </button>
+        </div>
+      </div>
+
+      <!-- Rodapé da Sidebar e Botão de Restauração -->
+      <div class="p-4 border-t border-emerald-800/60 bg-emerald-950/50 space-y-3">
+        <button onclick="confirmResetDefaults()" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-900/90 hover:bg-red-900/80 text-emerald-100 hover:text-white border border-emerald-700/70 transition flex items-center justify-center gap-2">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Restaurar Dados Originais
+        </button>
+        <div class="text-[11px] text-emerald-200/70 leading-relaxed">
+          <p class="font-semibold text-emerald-100">Meta Frota: 20 Baterias (10/Frente)</p>
+          <p>Juazeiro - BA • Agrovale Agrícola</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Conteúdo Principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Cabeçalho Superior -->
+      <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="Abrir menu">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-[#0F3D2E] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">AGROVALE • Frota Aérea Agrícola</span>
+              <span id="header-breadcrumb" class="hidden sm:inline-block text-xs text-slate-400 font-medium">/ Dashboard Executivo</span>
+            </div>
+            <h1 id="header-title" class="text-xl sm:text-2xl font-bold text-[#1E293B] mt-1">Dashboard Executivo de Operações</h1>
+          </div>
+        </div>
+
+        <!-- Botões de Ação Rápida -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="openDroneModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+            <span class="text-emerald-700">+</span> Drone
+          </button>
+          <button onclick="openBatteryModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+            <span class="text-emerald-700">+</span> Bateria
+          </button>
+          <button onclick="openPartModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
+            <span class="text-emerald-700">+</span> Peça
+          </button>
+          <button onclick="openPreventiveModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-50 border border-amber-300 text-amber-900 hover:bg-amber-100 transition">
+            <span>+</span> Preventiva
+          </button>
+          <button onclick="openMaintenanceModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm transition">
+            <span>+</span> Ocorrência / Manutenção
+          </button>
+        </div>
+      </header>
+
+      <!-- Container de Notificações (Toast) -->
+      <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+      <!-- Área Dinâmica Principal -->
+      <main id="main-content" class="flex-1 p-4 sm:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+        <!-- Renderizado dinamicamente via JavaScript -->
+      </main>
+    </div>
+  </div>
+
+  <button onclick="openPhotoModal()" aria-label="Registrar bateria por foto"
+    class="no-print fixed right-4 z-40 inline-flex items-center gap-2 px-4 py-3.5 rounded-full text-sm font-bold bg-[#D97706] hover:bg-amber-700 text-white shadow-xl transition"
+    style="bottom: calc(1rem + env(safe-area-inset-bottom, 0px))">
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    Bateria por foto
+  </button>
+
+  <!-- ===================================================================== -->
+  <!-- MODAIS DE CRUD (DRONES, BATERIAS, PEÇAS, MANUTENÇÃO, CONFIRMAÇÃO)     -->
+  <!-- ===================================================================== -->
+
+  <!-- 1. MODAL DRONE (CRIAR / EDITAR) -->
+  <div id="modal-drone" onclick="if(event.target === this) closeModal('modal-drone')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 bg-[#0F3D2E] text-white flex items-center justify-between">
+        <h3 id="modal-drone-title" class="font-bold text-base">Cadastrar Aeronave (Drone Agrícola)</h3>
+        <button type="button" onclick="closeModal('modal-drone')" class="text-emerald-200 hover:text-white p-1">✕</button>
+      </div>
+      <form onsubmit="saveDrone(event)" class="p-6 space-y-4">
+        <input type="hidden" id="drone-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Prefixo / ID *</label>
+            <input id="drone-prefix" type="text" placeholder="Ex: AGV-DRN-04" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modelo DJI *</label>
+            <select id="drone-model" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="DJI Agras T25P">DJI Agras T25P</option>
+              <option value="DJI Agras T25">DJI Agras T25</option>
+              <option value="DJI Agras T20P">DJI Agras T20P</option>
+              <option value="DJI Agras T50">DJI Agras T50</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Número de Série *</label>
+            <input id="drone-serial" type="text" placeholder="Ex: 1581F67Q2400981" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Frente de Operação *</label>
+            <select id="drone-front" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Frente 1">Frente 1</option>
+              <option value="Frente 2">Frente 2</option>
+              <option value="Reserva / Oficina">Reserva / Oficina</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Horas de Voo</label>
+            <input id="drone-hours" type="number" step="0.1" min="0" value="0" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Hectares (ha)</label>
+            <input id="drone-hectares" type="number" step="1" min="0" value="0" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status *</label>
+            <select id="drone-status" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Operacional">Operacional</option>
+              <option value="Alerta Térmico/Telemetria">Alerta Térmico/Telemetria</option>
+              <option value="Em Manutenção">Em Manutenção</option>
+              <option value="Inativo">Inativo</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Piloto Responsável *</label>
+          <input id="drone-pilot" type="text" placeholder="Nome do piloto / operador RC" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observações Técnicas / Telemetria</label>
+          <textarea id="drone-notes" rows="2" placeholder="Condição da placa PDB, radares, bombas ou rádio controle..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-drone')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm">Salvar Aeronave</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. MODAL BATERIA (CRIAR / EDITAR) -->
+  <div id="modal-battery" onclick="if(event.target === this) closeModal('modal-battery')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 bg-[#0F3D2E] text-white flex items-center justify-between">
+        <h3 id="modal-battery-title" class="font-bold text-base">Cadastrar Bateria Inteligente DJI</h3>
+        <button type="button" onclick="closeModal('modal-battery')" class="text-emerald-200 hover:text-white p-1">✕</button>
+      </div>
+      <form onsubmit="saveBattery(event)" class="p-6 space-y-4">
+        <input type="hidden" id="bat-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Etiqueta / Identificação *</label>
+            <input id="bat-label" type="text" placeholder="Ex: 1/1 ou 7/10" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Número de Série *</label>
+            <input id="bat-serial" type="text" placeholder="Ex: DB800-F1-01" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modelo *</label>
+            <select id="bat-model" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="DB800 (T25/T25P)">DB800 (T25/T25P)</option>
+              <option value="Bateria T20P">Bateria T20P</option>
+              <option value="Bateria T50">Bateria T50</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Frente de Operação *</label>
+            <select id="bat-front" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Frente 1">Frente 1</option>
+              <option value="Frente 2">Frente 2</option>
+              <option value="Estoque / Reserva">Estoque / Reserva</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ciclos Atuais *</label>
+            <input id="bat-cycles" type="number" min="0" value="0" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Limite (Ciclos)</label>
+            <input id="bat-limit" type="number" min="100" value="1500" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Estágio Térmico *</label>
+            <select id="bat-stage" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Fria / Pronta para Voo">Fria / Pronta para Voo</option>
+              <option value="Em Operação">Em Operação</option>
+              <option value="Carregando">Carregando</option>
+              <option value="Quarentena/Descarte">Quarentena/Descarte</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Observações / Saúde das Células</label>
+          <textarea id="bat-notes" rows="2" placeholder="Ex: Diferença de tensão entre células, aquecimento ou substituição preventiva..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-battery')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm">Salvar Bateria</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. MODAL PEÇA / ALMOXARIFADO (CRIAR / EDITAR) -->
+  <div id="modal-part" onclick="if(event.target === this) closeModal('modal-part')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 bg-[#0F3D2E] text-white flex items-center justify-between">
+        <h3 id="modal-part-title" class="font-bold text-base">Cadastrar Nova Peça / Componente</h3>
+        <button type="button" onclick="closeModal('modal-part')" class="text-emerald-200 hover:text-white p-1">✕</button>
+      </div>
+      <form onsubmit="savePart(event)" class="p-6 space-y-4">
+        <input type="hidden" id="part-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Código Fabricante DJI *</label>
+            <input id="part-dji-code" type="text" placeholder="Ex: BC.AG.SS000695" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Código Interno Agrovale</label>
+            <input id="part-internal-code" type="text" placeholder="Ex: 110746" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Descrição do Material *</label>
+          <input id="part-desc" type="text" placeholder="Ex: Placa de Distribuição de Energia / Motor 10028" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modelo Aplicável *</label>
+            <select id="part-model" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="T25P">T25P</option>
+              <option value="T25">T25</option>
+              <option value="T25P / T25">T25P / T25</option>
+              <option value="T20P">T20P</option>
+              <option value="RC Pro Plus">RC Pro Plus</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Cenário / Uso *</label>
+            <select id="part-scenario" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="PRIORIDADE">PRIORIDADE</option>
+              <option value="USO DIRETO">USO DIRETO</option>
+              <option value="RESERVA">RESERVA</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Categoria *</label>
+            <select id="part-category" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Propulsão/Motores">Propulsão/Motores</option>
+              <option value="Pulverização/Bombas">Pulverização/Bombas</option>
+              <option value="Radares/Sensores">Radares/Sensores</option>
+              <option value="Cabos/Eletrônica">Cabos/Eletrônica</option>
+              <option value="Estrutura/Trem de Pouso">Estrutura/Trem de Pouso</option>
+              <option value="Controle RC">Controle RC</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantidade em Estoque *</label>
+            <input id="part-qty" type="number" min="0" value="0" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Estoque Mínimo *</label>
+            <input id="part-min-qty" type="number" min="0" value="2" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-part')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm">Salvar Peça</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. MODAL MANUTENÇÃO / OCORRÊNCIA (CRIAR / EDITAR) -->
+  <div id="modal-maintenance" onclick="if(event.target === this) closeModal('modal-maintenance')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 bg-[#0F3D2E] text-white flex items-center justify-between">
+        <h3 id="modal-maint-title" class="font-bold text-base">Novo Registro de Ocorrência / Manutenção</h3>
+        <button type="button" onclick="closeModal('modal-maintenance')" class="text-emerald-200 hover:text-white p-1">✕</button>
+      </div>
+      <form onsubmit="saveMaintenance(event)" class="p-6 space-y-4">
+        <input type="hidden" id="maint-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Aeronave *</label>
+            <select id="maint-drone" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Data / Hora *</label>
+            <input id="maint-date" type="text" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tipo de Registro *</label>
+            <select id="maint-type" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Alerta de Telemetria">Alerta de Telemetria</option>
+              <option value="Manutenção Corretiva">Manutenção Corretiva</option>
+              <option value="Manutenção Preventiva">Manutenção Preventiva</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Severidade *</label>
+            <select id="maint-severity" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Crítica">Crítica</option>
+              <option value="Alta">Alta</option>
+              <option value="Moderada">Moderada</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status *</label>
+            <select id="maint-status" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Aberto">Aberto</option>
+              <option value="Em Análise">Em Análise</option>
+              <option value="Resolvido">Resolvido</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Bateria Relacionada (Opcional)</label>
+            <select id="maint-battery" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Peça Utilizada / Substituída</label>
+            <select id="maint-part" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Descrição da Falha / Alerta *</label>
+          <textarea id="maint-message" rows="2" placeholder="Ex: Incapaz de decolar / Grande diferença de tensão entre as células / Placa PDB superaquecida..." required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Ação Tomada / Plano de Resolução *</label>
+          <textarea id="maint-action" rows="2" placeholder="Ex: Segregação da bateria, troca de peça, resfriamento ou solicitação de compra..." required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
+        </div>
+        <div id="maint-deduct-box" class="flex items-center gap-2 bg-amber-50 border border-amber-200 p-3 rounded-xl">
+          <input id="maint-deduct-stock" type="checkbox" checked class="w-4 h-4 rounded text-[#0F3D2E] focus:ring-emerald-600" />
+          <label for="maint-deduct-stock" class="text-xs font-semibold text-amber-950">Dar baixa automática de 1 unidade no almoxarifado caso uma peça seja selecionada</label>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-maintenance')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm">Salvar Registro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4B. MODAL MANUTENÇÃO PREVENTIVA (CRIAR / EDITAR) -->
+  <div id="modal-preventive" onclick="if(event.target === this) closeModal('modal-preventive')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 bg-[#0F3D2E] text-white flex items-center justify-between">
+        <h3 id="modal-preventive-title" class="font-bold text-base">Agendar / Editar Manutenção Preventiva</h3>
+        <button type="button" onclick="closeModal('modal-preventive')" class="text-emerald-200 hover:text-white p-1">✕</button>
+      </div>
+      <form onsubmit="savePreventive(event)" class="p-6 space-y-4">
+        <input type="hidden" id="prev-edit-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Título do Plano Preventivo *</label>
+            <input id="prev-title" type="text" placeholder="Ex: Limpeza e vedação de bombas e juntas cerâmicas" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Aeronave / Modelo Alvo *</label>
+            <select id="prev-drone" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Tipo de Critério *</label>
+            <select id="prev-criteria" onchange="togglePreventiveCriteriaFields()" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Horas de Voo">Horas de Voo</option>
+              <option value="Data / Dias">Data / Dias</option>
+              <option value="Ciclos de Bateria">Ciclos de Bateria</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Intervalo *</label>
+            <input id="prev-interval" type="number" step="0.5" min="1" value="50" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label id="prev-next-label" class="block text-xs font-bold uppercase text-slate-600 mb-1">Próxima Meta (Horas) *</label>
+            <input id="prev-next-due" type="text" placeholder="Ex: 450.0 ou 2026-12-15" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Responsável / Equipe *</label>
+            <input id="prev-owner" type="text" placeholder="Ex: Equipe Manutenção Agrovale" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Peça / Insumo Vinculado (Opcional)</label>
+            <select id="prev-part" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Checklist Técnico / Observações</label>
+          <textarea id="prev-checklist" rows="2" placeholder="Ex: Verificar braços M1-M4, parafusos M4/M30/M40, juntas cerâmicas (YC.JG.FM000157) e placa PDB (BC.AG.SS000695)..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-preventive')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm">Salvar Plano Preventivo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4C. MODAL REQUISIÇÃO DE COMPRAS (CRIAR / EDITAR) -->
+  <div id="modal-purchase" onclick="if(event.target === this) closeModal('modal-purchase')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 bg-[#0F3D2E] text-white flex items-center justify-between">
+        <h3 id="modal-purchase-title" class="font-bold text-base">Nova / Editar Requisição de Compra</h3>
+        <button type="button" onclick="closeModal('modal-purchase')" class="text-emerald-200 hover:text-white p-1">✕</button>
+      </div>
+      <form onsubmit="savePurchaseItem(event)" class="p-6 space-y-4">
+        <input type="hidden" id="pur-edit-id" />
+        <input type="hidden" id="pur-is-auto" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Código Fabricante / DJI *</label>
+            <input id="pur-code" type="text" placeholder="Ex: DB800-DJI-T25 ou BC.AG.SS000695" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Código Interno Agrovale</label>
+            <input id="pur-internal" type="text" placeholder="Ex: 110946" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Descrição do Material / Bateria *</label>
+          <input id="pur-desc" type="text" placeholder="Ex: Bateria Inteligente DB800 ou Placa de Distribuição de Energia" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Modelo / Frente</label>
+            <input id="pur-model" type="text" placeholder="Ex: T25P • Frente 1" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Quantidade *</label>
+            <input id="pur-qty" type="number" min="1" value="1" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Prioridade *</label>
+            <select id="pur-priority" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Urgente">Urgente</option>
+              <option value="Alta">Alta</option>
+              <option value="Normal">Normal</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Fornecedor Sugerido</label>
+            <input id="pur-supplier" type="text" placeholder="Ex: Revenda Autorizada DJI / Suprimentos" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status da Requisição *</label>
+            <select id="pur-status" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Pendente">Pendente</option>
+              <option value="Em Cotação">Em Cotação</option>
+              <option value="Aprovado">Aprovado</option>
+              <option value="Atendido">Atendido</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Justificativa / Observação *</label>
+          <textarea id="pur-reason" rows="2" placeholder="Ex: Substituição preventiva de baterias acima de 1.500 ciclos para atingir meta de 10 por frente..." required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-purchase')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm">Salvar Requisição</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. MODAL CUSTOMIZADO DE CONFIRMAÇÃO (SUBSTITUI window.confirm) -->
+
+  <!-- MODAL FOTO DA BATERIA (CAMERA / GALERIA) -->
+  <div id="modal-photo" onclick="if(event.target === this) closeModal('modal-photo')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
+      <div class="px-6 py-4 bg-[#0F3D2E] text-white flex items-center justify-between">
+        <h3 class="font-bold text-base">Registrar bateria pela foto</h3>
+        <button type="button" onclick="closeModal('modal-photo')" aria-label="Fechar" class="text-emerald-200 hover:text-white p-1">✕</button>
+      </div>
+      <form onsubmit="savePhotoReading(event)" class="p-6 space-y-4">
+        <p class="text-sm leading-relaxed text-slate-600">
+          Fotografa a tela <strong>“Bateria Inteligente”</strong> do controle ou escolhe a foto na galeria.
+          Essa tela mostra ciclos, tensão, temperatura e corrente — mas <strong>não mostra o serial</strong>:
+          seleciona abaixo qual bateria é (ou cadastra nova pelo serial da etiqueta) e confirma os números da foto.
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="relative flex items-center justify-center gap-2 px-4 py-4 rounded-xl text-sm font-bold bg-[#D97706] hover:bg-amber-700 text-white shadow-sm cursor-pointer">
+            <span class="pointer-events-none">Tirar foto (câmera)</span>
+            <input id="photo-camera" type="file" accept="image/*" capture="environment" aria-label="Tirar foto com a câmera"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handlePhotoFile(this)" />
+          </label>
+          <label class="relative flex items-center justify-center gap-2 px-4 py-4 rounded-xl text-sm font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 cursor-pointer">
+            <span class="pointer-events-none">Enviar da galeria</span>
+            <input id="photo-gallery" type="file" accept="image/*" aria-label="Enviar foto da galeria"
+              class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="handlePhotoFile(this)" />
+          </label>
+        </div>
+        <div id="photo-preview-wrap" class="hidden">
+          <img id="photo-preview" alt="Foto da tela da bateria" class="w-full max-h-72 object-contain rounded-xl border border-slate-200 bg-slate-50" />
+          <p class="mt-1.5 text-xs text-slate-500">Foto carregada. Confere os números nela e confirma abaixo — a foto não é enviada nem guardada.</p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1" for="photo-target">Salvar em</label>
+          <select id="photo-target" onchange="togglePhotoNewFields()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+        </div>
+        <div id="photo-new-fields" class="hidden grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1" for="photo-label">Etiqueta *</label>
+            <input id="photo-label" type="text" placeholder="Ex: 7/10" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1" for="photo-serial">Serial (etiqueta) *</label>
+            <input id="photo-serial" type="text" placeholder="Serial da bateria" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1" for="photo-front">Frente</label>
+            <select id="photo-front" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              <option value="Frente 1">Frente 1</option>
+              <option value="Frente 2">Frente 2</option>
+              <option value="Estoque / Reserva">Estoque / Reserva</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1" for="photo-cycles">Ciclos *</label>
+            <input id="photo-cycles" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex: 827" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1" for="photo-voltage">Tensão (V)</label>
+            <input id="photo-voltage" type="text" inputmode="decimal" placeholder="Ex: 50,1" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1" for="photo-temp">Temp. (°C)</label>
+            <input id="photo-temp" type="text" inputmode="decimal" placeholder="Ex: 43" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-600 mb-1" for="photo-current">Corrente (A)</label>
+            <input id="photo-current" type="text" inputmode="decimal" placeholder="Ex: 1,6" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+          </div>
+        </div>
+        <p id="photo-error" role="alert" class="hidden rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm font-semibold text-red-700"></p>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" onclick="closeModal('modal-photo')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm">Confirmar e salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-confirm" onclick="if(event.target === this) closeModal('modal-confirm')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="p-6">
+        <div class="w-12 h-12 rounded-2xl bg-red-100 text-red-700 flex items-center justify-center mb-4">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        </div>
+        <h3 id="confirm-title" class="text-lg font-extrabold text-slate-900">Confirmar Exclusão</h3>
+        <p id="confirm-message" class="text-sm text-slate-600 mt-1.5 leading-relaxed">Tem certeza que deseja excluir este registro?</p>
+        <div class="mt-6 flex justify-end gap-2.5">
+          <button type="button" onclick="closeModal('modal-confirm')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+          <button type="button" id="confirm-execute-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 hover:bg-red-700 text-white shadow-sm">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES, UTILITÁRIOS DE SEGURANÇA E DADOS INICIAIS DA AGROVALE
+    // =========================================================================
+    const STORAGE_KEY = 'AGROVALE_DRONE_FLEET_V2';
+    const TARGET_BATTERIES_PER_FRONT = 10;
+    const TOTAL_TARGET_BATTERIES = 20;
+
+    /**
+     * Escapa caracteres especiais HTML para evitar XSS e quebra de layout/atributos.
+     */
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /**
+     * Retorna a data no formato YYYY-MM-DD respeitando o fuso horário local.
+     */
+    function getLocalISODate(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    /**
+     * Gera o próximo ID sequencial (ex: MNT-003) sem risco de duplicar após exclusões.
+     */
+    function generateNextSequentialId(list, prefix, padLength = 3) {
+      const maxNum = (list || []).reduce((max, item) => {
+        if (item && typeof item.id === 'string' && item.id.startsWith(prefix)) {
+          const num = parseInt(item.id.slice(prefix.length), 10);
+          if (!isNaN(num) && num > max) return num;
+        }
+        return max;
+      }, 0);
+      return prefix + String(maxNum + 1).padStart(padLength, '0');
+    }
+
+    function getDefaultState() {
+      return {
+        drones: [
+          {
+            id: 'DRN-01',
+            prefix: 'AGV-DRN-01',
+            model: 'DJI Agras T25P',
+            serial: '1581F67Q2401101',
+            front: 'Frente 1',
+            hours: 418.5,
+            hectares: 6420,
+            status: 'Operacional',
+            pilot: 'Carlos Eduardo Silva',
+            notes: 'Alerta preventivo de placa PDB (BC.AG.SS000695). Operando com rodízio térmico rigoroso.'
+          },
+          {
+            id: 'DRN-02',
+            prefix: 'AGV-DRN-02',
+            model: 'DJI Agras T25',
+            serial: '1581F67Q2308842',
+            front: 'Frente 2',
+            hours: 512.0,
+            hectares: 8150,
+            status: 'Alerta Térmico/Telemetria',
+            pilot: 'Marcos Vinícius Santos',
+            notes: 'Registrado bloqueio de decolagem por erro de comunicação interna/diferença de tensão entre células e aquecimento no conector.'
+          },
+          {
+            id: 'DRN-03',
+            prefix: 'AGV-DRN-03',
+            model: 'DJI Agras T20P',
+            serial: '1581F52P2204419',
+            front: 'Reserva / Oficina',
+            hours: 690.2,
+            hectares: 10890,
+            status: 'Operacional',
+            pilot: 'Rafael Oliveira',
+            notes: 'Aeronave revisada de apoio para picos de pulverização e contingência operacional.'
+          }
+        ],
+        batteries: [
+          // FRENTE 1 (6 baterias: 4 críticas > 1500, 2 atenção <= 1500)
+          { id: 'BAT-F1-1', label: '1/1', serial: 'DB800-F1-01', model: 'DB800 (T25/T25P)', front: 'Frente 1', cycles: 1587, limit: 1500, stage: 'Quarentena/Descarte', notes: 'Ultrapassou limite de 1.500 ciclos. Substituição imediata.' },
+          { id: 'BAT-F1-2', label: '2/3', serial: 'DB800-F1-03', model: 'DB800 (T25/T25P)', front: 'Frente 1', cycles: 1531, limit: 1500, stage: 'Quarentena/Descarte', notes: 'Ultrapassou limite de 1.500 ciclos. Risco de desbalanceamento.' },
+          { id: 'BAT-F1-3', label: '3/4', serial: 'DB800-F1-04', model: 'DB800 (T25/T25P)', front: 'Frente 1', cycles: 1786, limit: 1500, stage: 'Quarentena/Descarte', notes: 'Crítica (1.786 ciclos). Alta resistência interna.' },
+          { id: 'BAT-F1-4', label: '4/7', serial: 'DB800-F1-07', model: 'DB800 (T25/T25P)', front: 'Frente 1', cycles: 1550, limit: 1500, stage: 'Quarentena/Descarte', notes: 'Crítica (1.550 ciclos). Acima do limite operacional DJI.' },
+          { id: 'BAT-F1-5', label: '5/8', serial: 'DB800-F1-08', model: 'DB800 (T25/T25P)', front: 'Frente 1', cycles: 1485, limit: 1500, stage: 'Em Operação', notes: 'Atenção: restam apenas 15 ciclos para atingir 1.500.' },
+          { id: 'BAT-F1-6', label: '6/9', serial: 'DB800-F1-09', model: 'DB800 (T25/T25P)', front: 'Frente 1', cycles: 1451, limit: 1500, stage: 'Carregando', notes: 'Atenção: restam 49 ciclos para o limite operacional.' },
+
+          // FRENTE 2 (6 baterias: 3 operacionais <= 1500, 3 críticas > 1500)
+          { id: 'BAT-F2-1', label: '1/3', serial: 'DB800-F2-03', model: 'DB800 (T25/T25P)', front: 'Frente 2', cycles: 1047, limit: 1500, stage: 'Em Operação', notes: 'Operacional dentro da faixa segura.' },
+          { id: 'BAT-F2-2', label: '2/2', serial: 'DB800-F2-02', model: 'DB800 (T25/T25P)', front: 'Frente 2', cycles: 1044, limit: 1500, stage: 'Carregando', notes: 'Operacional dentro da faixa segura.' },
+          { id: 'BAT-F2-3', label: '3/7', serial: 'DB800-F2-07', model: 'DB800 (T25/T25P)', front: 'Frente 2', cycles: 1914, limit: 1500, stage: 'Quarentena/Descarte', notes: 'Maior desgaste da frota (1.914 ciclos). Substituição urgente.' },
+          { id: 'BAT-F2-4', label: '4/1', serial: 'DB800-F2-01', model: 'DB800 (T25/T25P)', front: 'Frente 2', cycles: 1042, limit: 1500, stage: 'Fria / Pronta para Voo', notes: 'Operacional e resfriada para próximo voo.' },
+          { id: 'BAT-F2-5', label: '5/5', serial: 'DB800-F2-05', model: 'DB800 (T25/T25P)', front: 'Frente 2', cycles: 1755, limit: 1500, stage: 'Quarentena/Descarte', notes: 'Crítica (1.755 ciclos). Falha de comunicação entre células.' },
+          { id: 'BAT-F2-6', label: '6/4', serial: 'DB800-F2-04', model: 'DB800 (T25/T25P)', front: 'Frente 2', cycles: 1607, limit: 1500, stage: 'Quarentena/Descarte', notes: 'Crítica (1.607 ciclos). Substituição imediata.' }
+        ],
+        parts: [
+          // Prioridade T25P
+          { id: 'PRT-01', djiCode: 'BC.AG.SS000706', internalCode: '110946', desc: 'Motor de Potência / Propulsão 10028', category: 'Propulsão/Motores', scenario: 'PRIORIDADE', model: 'T25P / T25', qty: 6, minQty: 4 },
+          { id: 'PRT-02', djiCode: 'YC.ST.LL000489', internalCode: '-', desc: 'Parafusos de fixação do motor M50-HC02000200-087052-4203-Y', category: 'Propulsão/Motores', scenario: 'PRIORIDADE', model: 'T25P', qty: 24, minQty: 12 },
+          { id: 'PRT-03', djiCode: 'BC.AG.SS000869', internalCode: '-', desc: 'Módulo ESC T25P', category: 'Cabos/Eletrônica', scenario: 'PRIORIDADE', model: 'T25P', qty: 4, minQty: 4 },
+          { id: 'PRT-04', djiCode: 'YC.JG.FP000039', internalCode: '-', desc: 'Capa de proteção para motor T25P', category: 'Propulsão/Motores', scenario: 'PRIORIDADE', model: 'T25P', qty: 8, minQty: 4 },
+          { id: 'PRT-05', djiCode: 'BC.AG.SS000701', internalCode: '-', desc: 'Conjunto de fivela com trava T25P', category: 'Estrutura/Trem de Pouso', scenario: 'PRIORIDADE', model: 'T25P', qty: 4, minQty: 2 },
+          { id: 'PRT-06', djiCode: 'YC.JG.BJ003468', internalCode: '-', desc: 'Alça com fecho de travamento T25P', category: 'Estrutura/Trem de Pouso', scenario: 'PRIORIDADE', model: 'T25P', qty: 4, minQty: 2 },
+          { id: 'PRT-07', djiCode: 'BC.AG.SS000871', internalCode: '-', desc: 'Conjunto de válvula solenoide T25P', category: 'Pulverização/Bombas', scenario: 'PRIORIDADE', model: 'T25P', qty: 4, minQty: 2 },
+          { id: 'PRT-08', djiCode: 'BC.AG.SS000872', internalCode: '-', desc: 'Motor centrífugo T25P', category: 'Pulverização/Bombas', scenario: 'PRIORIDADE', model: 'T25P', qty: 4, minQty: 4 },
+          { id: 'PRT-09', djiCode: 'BC.AG.SS000870', internalCode: '-', desc: 'Motor de bomba de rotor T25P', category: 'Pulverização/Bombas', scenario: 'PRIORIDADE', model: 'T25P', qty: 4, minQty: 4 },
+          { id: 'PRT-10', djiCode: 'BICO-CENT-T25P', internalCode: '-', desc: 'Bico Centrífugo Pulverizador Completo DJI Agras T25P', category: 'Pulverização/Bombas', scenario: 'PRIORIDADE', model: 'T25P', qty: 4, minQty: 4 },
+          { id: 'PRT-11', djiCode: 'YC.XC.XX001209', internalCode: '-', desc: 'Linha de sinal principal do reservatório de água', category: 'Cabos/Eletrônica', scenario: 'PRIORIDADE', model: 'T25P', qty: 2, minQty: 2 },
+          { id: 'PRT-12', djiCode: 'BC.AG.SS000709', internalCode: '110792', desc: 'Módulo sensor de medição de nível de líquido / Ponto Único', category: 'Radares/Sensores', scenario: 'PRIORIDADE', model: 'T25P / T25', qty: 4, minQty: 4 },
+          { id: 'PRT-13', djiCode: 'BC.AG.SS000860', internalCode: '-', desc: 'Módulo de pesagem T25P', category: 'Radares/Sensores', scenario: 'PRIORIDADE', model: 'T25P', qty: 2, minQty: 2 },
+          { id: 'PRT-14', djiCode: 'YC.JG.BJ002268', internalCode: '-', desc: 'Tripé de tubo de alumínio T25P', category: 'Estrutura/Trem de Pouso', scenario: 'PRIORIDADE', model: 'T25P', qty: 2, minQty: 2 },
+          { id: 'PRT-15', djiCode: 'YC.JG.ZS003464', internalCode: '-', desc: 'Peça de fixação do trem de pouso (dianteira direita) M1', category: 'Estrutura/Trem de Pouso', scenario: 'PRIORIDADE', model: 'T25P', qty: 2, minQty: 2 },
+          { id: 'PRT-16', djiCode: 'YC.JG.ZS003465', internalCode: '-', desc: 'Peça de fixação do trem de pouso (dianteira esquerda) M2', category: 'Estrutura/Trem de Pouso', scenario: 'PRIORIDADE', model: 'T25P', qty: 2, minQty: 2 },
+          { id: 'PRT-17', djiCode: 'YC.JG.ZS003466', internalCode: '-', desc: 'Peça de fixação do trem de pouso (traseira esquerda) M3', category: 'Estrutura/Trem de Pouso', scenario: 'PRIORIDADE', model: 'T25P', qty: 2, minQty: 2 },
+          { id: 'PRT-18', djiCode: 'YC.JG.ZS003467', internalCode: '-', desc: 'Peça de fixação do trem de pouso (traseira direita) M4', category: 'Estrutura/Trem de Pouso', scenario: 'PRIORIDADE', model: 'T25P', qty: 2, minQty: 2 },
+          { id: 'PRT-19', djiCode: 'BC.AG.SS000892', internalCode: '-', desc: 'Módulo de radar traseiro T25P', category: 'Radares/Sensores', scenario: 'PRIORIDADE', model: 'T25P', qty: 1, minQty: 2 },
+          { id: 'PRT-20', djiCode: 'BC.AG.SS000874', internalCode: '-', desc: 'Módulo de radar frontal T25P', category: 'Radares/Sensores', scenario: 'PRIORIDADE', model: 'T25P', qty: 1, minQty: 2 },
+          { id: 'PRT-21', djiCode: 'BC.AG.SS000873', internalCode: '-', desc: 'Visão binocular olho de peixe (incluindo linha de sinal)', category: 'Radares/Sensores', scenario: 'PRIORIDADE', model: 'T25P', qty: 1, minQty: 2 },
+          { id: 'PRT-22', djiCode: 'YC.JG.FM000157', internalCode: '-', desc: 'Junta de cerâmica bomba T25P', category: 'Pulverização/Bombas', scenario: 'PRIORIDADE', model: 'T25P', qty: 6, minQty: 6 },
+          { id: 'PRT-23', djiCode: 'YC.JG.MY001327', internalCode: '-', desc: 'Junta de borracha para junta cerâmica do motor bomba T25P', category: 'Pulverização/Bombas', scenario: 'PRIORIDADE', model: 'T25P', qty: 6, minQty: 6 },
+          { id: 'PRT-24', djiCode: 'BC.AG.SS000695', internalCode: '-', desc: 'Placa de Distribuição de Energia (Power Distribution Board Module)', category: 'Cabos/Eletrônica', scenario: 'RESERVA', model: 'T25P', qty: 1, minQty: 2 },
+
+          // Peças T25
+          { id: 'PRT-25', djiCode: 'YC.XC.XX001002', internalCode: '110746', desc: 'Cabo de sinal do sistema de pulverização', category: 'Cabos/Eletrônica', scenario: 'USO DIRETO', model: 'T25', qty: 4, minQty: 4 },
+          { id: 'PRT-26', djiCode: 'BC.AG.SS000680', internalCode: '110886', desc: 'Módulo sensor de pesagem T25', category: 'Radares/Sensores', scenario: 'USO DIRETO', model: 'T25', qty: 4, minQty: 4 },
+          { id: 'PRT-27', djiCode: 'BC.AG.SS000565', internalCode: '106097', desc: 'Motor Centrífugo (Centrifugal Motor)', category: 'Pulverização/Bombas', scenario: 'USO DIRETO', model: 'T25', qty: 10, minQty: 6 },
+          { id: 'PRT-28', djiCode: 'BC.AG.SS000543', internalCode: '106125', desc: 'Motor da bomba do impulsor (Impeller Pump Motor)', category: 'Pulverização/Bombas', scenario: 'USO DIRETO', model: 'T25', qty: 10, minQty: 6 },
+          { id: 'PRT-29', djiCode: 'YC.JG.ZS003552', internalCode: '110683', desc: 'Hélice Superior R5018 (CCW - Anti-horário)', category: 'Propulsão/Motores', scenario: 'USO DIRETO', model: 'T25', qty: 10, minQty: 8 },
+          { id: 'PRT-30', djiCode: 'YC.JG.ZS003553', internalCode: '110686', desc: 'Hélice Superior R5018 (CW - Horário)', category: 'Propulsão/Motores', scenario: 'USO DIRETO', model: 'T25', qty: 10, minQty: 8 },
+          { id: 'PRT-31', djiCode: 'BC.AG.SS000690', internalCode: '110982', desc: 'Módulo de Potência de Pulverização', category: 'Pulverização/Bombas', scenario: 'USO DIRETO', model: 'T25', qty: 2, minQty: 2 },
+          { id: 'PRT-32', djiCode: 'BC.AG.SS000712', internalCode: '110978', desc: 'Módulo de Medidor de Vazão (incl. cabo de sinal)', category: 'Pulverização/Bombas', scenario: 'USO DIRETO', model: 'T25', qty: 2, minQty: 2 },
+          { id: 'PRT-33', djiCode: 'YC.XC.XX001012', internalCode: '110888', desc: 'Cabo de sinal do radar de visão traseira', category: 'Cabos/Eletrônica', scenario: 'USO DIRETO', model: 'T25', qty: 2, minQty: 2 },
+          { id: 'PRT-34', djiCode: 'YC.XC.XX001004', internalCode: '110976', desc: 'Cabo de sinal do medidor de vazão', category: 'Cabos/Eletrônica', scenario: 'USO DIRETO', model: 'T25', qty: 2, minQty: 2 },
+          { id: 'PRT-35', djiCode: 'YC.JG.ZS001085', internalCode: '106153', desc: 'Filtro de entrada do tanque de pulverização', category: 'Pulverização/Bombas', scenario: 'USO DIRETO', model: 'T25', qty: 2, minQty: 2 },
+          { id: 'PRT-36', djiCode: 'YC.XC.XX001001', internalCode: '110867', desc: 'Cabo de Pulverização Adaptável', category: 'Cabos/Eletrônica', scenario: 'USO DIRETO', model: 'T25', qty: 2, minQty: 2 },
+          { id: 'PRT-37', djiCode: 'BC.AG.SS000700', internalCode: '110950', desc: 'Módulo ESC (T25 / T50)', category: 'Cabos/Eletrônica', scenario: 'RESERVA', model: 'T25', qty: 6, minQty: 4 },
+          { id: 'PRT-38', djiCode: 'YC.XC.DD000575', internalCode: '111008', desc: 'Cabo Composto do ESC do Braço do Motor (M1 e M2)', category: 'Cabos/Eletrônica', scenario: 'RESERVA', model: 'T25', qty: 2, minQty: 2 },
+          { id: 'PRT-39', djiCode: 'YC.XC.DD000574', internalCode: '111006', desc: 'Cabo Composto para ESC de Armamento M3 e M4', category: 'Cabos/Eletrônica', scenario: 'RESERVA', model: 'T25', qty: 2, minQty: 2 },
+
+          // Peças T20P
+          { id: 'PRT-40', djiCode: 'BC.AG.SS000546', internalCode: '106146', desc: 'Módulo Adaptador de Pulverização T20P', category: 'Pulverização/Bombas', scenario: 'USO DIRETO', model: 'T20P', qty: 1, minQty: 2 },
+          { id: 'PRT-41', djiCode: 'BC.AG.SS000545', internalCode: '106263', desc: 'Módulo medidor de vazão (incluindo cabo de sinal) T20P', category: 'Pulverização/Bombas', scenario: 'USO DIRETO', model: 'T20P', qty: 1, minQty: 2 },
+          { id: 'PRT-42', djiCode: 'BC.AG.SS000566', internalCode: '106076', desc: 'Motor de Propulsão 10033 (10033 Propulsion Motor)', category: 'Propulsão/Motores', scenario: 'RESERVA', model: 'T20P', qty: 3, minQty: 2 },
+          { id: 'PRT-43', djiCode: 'BC.AG.SS000563', internalCode: '106080', desc: 'Módulo ESC T20P', category: 'Cabos/Eletrônica', scenario: 'RESERVA', model: 'T20P', qty: 3, minQty: 2 },
+          { id: 'PRT-44', djiCode: 'YC.ST.LL000209', internalCode: '95384', desc: 'Parafuso de fixação das hélices DJI Agras T20P / T25', category: 'Propulsão/Motores', scenario: 'RESERVA', model: 'T20P', qty: 50, minQty: 20 },
+
+          // Acessórios RC Pro Plus
+          { id: 'PRT-45', djiCode: 'B0CHRZG5WX', internalCode: '110891', desc: 'Capa protetora para controle remoto DJI RC Pro Plus', category: 'Controle RC', scenario: 'USO DIRETO', model: 'RC Pro Plus', qty: 3, minQty: 2 },
+          { id: 'PRT-46', djiCode: 'DJI312', internalCode: '110927', desc: 'Hub Carregador de Baterias de Controle DJI WB37 USB-C', category: 'Controle RC', scenario: 'USO DIRETO', model: 'RC Pro Plus', qty: 10, minQty: 4 },
+          { id: 'PRT-47', djiCode: 'BR-DJI1030', internalCode: '110929', desc: 'Carregador portátil de 65 W USB-C', category: 'Controle RC', scenario: 'USO DIRETO', model: 'RC Pro Plus', qty: 10, minQty: 4 },
+          { id: 'PRT-48', djiCode: 'CP.BX.000229', internalCode: '91722', desc: 'Bateria p/ Controle Remoto DJI Agras T20 / RC Pro Plus', category: 'Controle RC', scenario: 'USO DIRETO', model: 'RC Pro Plus', qty: 4, minQty: 4 }
+        ],
+        maintenances: [
+          {
+            id: 'MNT-001',
+            date: '08/12/2026 • 14:22',
+            droneId: 'DRN-02',
+            droneLabel: 'AGV-DRN-02 (DJI Agras T25)',
+            batteryId: 'BAT-F2-3',
+            batteryLabel: 'Bat 3/7 (1914 ciclos)',
+            partId: '',
+            partLabel: 'Nenhuma peça substituída',
+            type: 'Alerta de Telemetria',
+            severity: 'Crítica',
+            status: 'Aberto',
+            message: 'Incapaz de decolar: Erro de comunicação interna da bateria / Grande diferença de tensão entre as células da bateria.',
+            action: 'Bateria segregada em quarentena. Aeronave impedida de decolar até substituição por bateria abaixo de 1.500 ciclos.'
+          },
+          {
+            id: 'MNT-002',
+            date: '07/12/2026 • 11:05',
+            droneId: 'DRN-01',
+            droneLabel: 'AGV-DRN-01 (DJI Agras T25P)',
+            batteryId: 'BAT-F1-3',
+            batteryLabel: 'Bat 3/4 (1786 ciclos)',
+            partId: 'PRT-24',
+            partLabel: 'BC.AG.SS000695 - Placa de Distribuição de Energia (PDB)',
+            type: 'Alerta de Telemetria',
+            severity: 'Crítica',
+            status: 'Em Análise',
+            message: 'Conector da bateria muito superaquecido / Placa de distribuição de energia da aeronave superaquecida. Retorne à base ou pouse imediatamente.',
+            action: 'Pouso imediato executado em rota. Inspeção térmica nos conectores XT90/PDB e imposição de resfriamento obrigatório entre voos.'
+          }
+        ],
+        preventives: [
+          {
+            id: 'PRV-001',
+            title: 'Inspeção de Braços (M1-M4), Hélices R5018 e Parafusos M4/M30/M40',
+            droneId: 'DRN-01',
+            droneLabel: 'AGV-DRN-01 (DJI Agras T25P)',
+            model: 'T25P',
+            front: 'Frente 1',
+            criteria: 'Horas de Voo',
+            interval: 50,
+            nextDue: 420.0,
+            lastExecution: '370.0 h • 28/11/2026',
+            owner: 'Carlos Eduardo Silva',
+            partId: 'PRT-02',
+            partLabel: 'YC.ST.LL000489 - Parafusos de fixação do motor',
+            checklist: 'Conferir torque em parafusos M4/M30/M40, travas de braços, hélices CW/CCW e fixação do trem de pouso.'
+          },
+          {
+            id: 'PRV-002',
+            title: 'Limpeza, Lavagem e Vedação de Bombas, Bicos Centrífugos e Juntas Cerâmicas',
+            droneId: 'DRN-02',
+            droneLabel: 'AGV-DRN-02 (DJI Agras T25)',
+            model: 'T25',
+            front: 'Frente 2',
+            criteria: 'Horas de Voo',
+            interval: 40,
+            nextDue: 505.0,
+            lastExecution: '465.0 h • 01/12/2026',
+            owner: 'Marcos Vinícius Santos',
+            partId: 'PRT-22',
+            partLabel: 'YC.JG.FM000157 - Junta de cerâmica bomba',
+            checklist: 'Enxágue completo do circuito de calda, inspeção de juntas cerâmicas e de borracha, válvulas solenoides e mangueiras.'
+          },
+          {
+            id: 'PRV-003',
+            title: 'Calibração de Radares Frontal/Traseiro, Visão Binocular e Sensores de Nível/Pesagem',
+            droneId: 'DRN-03',
+            droneLabel: 'AGV-DRN-03 (DJI Agras T20P)',
+            model: 'T20P',
+            front: 'Reserva / Oficina',
+            criteria: 'Data / Dias',
+            interval: 15,
+            nextDue: '2026-12-20',
+            lastExecution: '2026-12-05',
+            owner: 'Rafael Oliveira',
+            partId: 'PRT-12',
+            partLabel: 'BC.AG.SS000709 - Módulo sensor de medição de nível',
+            checklist: 'Limpeza óptica das lentes binoculares e radares, teste de precisão do módulo de pesagem e medidor de vazão.'
+          },
+          {
+            id: 'PRV-004',
+            title: 'Revisão Térmica da Placa PDB, Conectores de Bateria e Rodízio de Ciclos (>1.500)',
+            droneId: 'DRN-01',
+            droneLabel: 'AGV-DRN-01 (DJI Agras T25P)',
+            model: 'T25P',
+            front: 'Frente 1',
+            criteria: 'Ciclos de Bateria',
+            interval: 150,
+            nextDue: 1500,
+            lastExecution: '1350 ciclos • 22/11/2026',
+            owner: 'Equipe Manutenção Agrovale',
+            partId: 'PRT-24',
+            partLabel: 'BC.AG.SS000695 - Placa de Distribuição de Energia (PDB)',
+            checklist: 'Avaliar superaquecimento no conector/PDB, segregar baterias acima de 1.500 ciclos e validar esquema Operação/Carregando/Fria.'
+          }
+        ],
+        purchaseItems: [],
+        dismissedAutoPurchaseIds: [],
+        autoPurchaseOverrides: {}
+      };
+    }
+
+    // =========================================================================
+    // ESTADO GLOBAL + PERSISTÊNCIA EM LOCALSTORAGE
+    // =========================================================================
+    let appState = loadState();
+    let currentTab = 'dashboard';
+    let batteryFilter = 'all';
+    let inventorySearch = '';
+    let inventoryModelFilter = 'Todos';
+    let inventoryScenarioFilter = 'Todos';
+    let maintStatusFilter = 'Todos';
+    let prevStatusFilter = 'Todos';
+    let prevModelFilter = 'Todos';
+    let prevFrontFilter = 'Todos';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.drones && parsed.batteries && parsed.parts && parsed.maintenances) {
+            const defaults = getDefaultState();
+            return {
+              ...defaults,
+              ...parsed,
+              preventives: Array.isArray(parsed.preventives) ? parsed.preventives : defaults.preventives,
+              purchaseItems: Array.isArray(parsed.purchaseItems) ? parsed.purchaseItems : [],
+              dismissedAutoPurchaseIds: Array.isArray(parsed.dismissedAutoPurchaseIds) ? parsed.dismissedAutoPurchaseIds : [],
+              autoPurchaseOverrides: parsed.autoPurchaseOverrides && typeof parsed.autoPurchaseOverrides === 'object' ? parsed.autoPurchaseOverrides : {}
+            };
+          }
+        }
+      } catch (e) {
+        console.error('Erro ao carregar LocalStorage:', e);
+      }
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Erro ao salvar LocalStorage:', e);
+      }
+      updateAllBadges();
+    }
+
+    function confirmResetDefaults() {
+      openConfirmModal(
+        'Restaurar Dados Originais dos Relatórios?',
+        'Isso substituirá todas as alterações manuais e restaurará os 3 drones, as 12 baterias do relatório de ciclos, o catálogo completo de peças, os planos preventivos e as ocorrências originais.',
+        () => {
+          appState = getDefaultState();
+          saveState();
+          renderCurrentView();
+          showToast('Dados originais da Agrovale restaurados com sucesso!');
+        }
+      );
+    }
+
+    // =========================================================================
+    // CÁLCULOS DINÂMICOS E MÉTRICAS EM TEMPO REAL
+    // =========================================================================
+    function classifyBattery(bat) {
+      const limit = Number(bat.limit) || 1500;
+      const cycles = Number(bat.cycles) || 0;
+      if (cycles > limit || bat.stage === 'Quarentena/Descarte') {
+        return {
+          code: 'critical',
+          label: `Crítica > ${limit} (Substituir)`,
+          badgeClass: 'bg-red-100 text-red-800 border-red-300',
+          barColor: 'bg-red-600',
+          pct: Math.min(100, Math.round((cycles / (limit * 1.35)) * 100))
+        };
+      }
+      if (cycles >= limit - 100) {
+        return {
+          code: 'warning',
+          label: 'Atenção (Próx. Limite)',
+          badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
+          barColor: 'bg-amber-500',
+          pct: Math.min(100, Math.round((cycles / (limit * 1.35)) * 100))
+        };
+      }
+      return {
+        code: 'operational',
+        label: 'Operacional',
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        barColor: 'bg-emerald-600',
+        pct: Math.min(100, Math.round((cycles / (limit * 1.35)) * 100))
+      };
+    }
+
+    function evaluatePreventiveStatus(plan) {
+      const drone = appState.drones.find(d => d.id === plan.droneId);
+      const currentHours = drone ? Number(drone.hours) || 0 : 0;
+      const interval = Number(plan.interval) || 1;
+      const maxBatCycles = appState.batteries.reduce((max, b) => Math.max(max, Number(b.cycles) || 0), 0);
+
+      if (plan.criteria === 'Horas de Voo') {
+        const targetHours = Number(plan.nextDue) || 0;
+        const remaining = targetHours - currentHours;
+        const warnThreshold = Math.max(5, interval * 0.15);
+        if (remaining <= 0) {
+          return {
+            code: 'overdue',
+            label: 'Vencida / Crítica',
+            detail: `Aeronave com ${currentHours.toFixed(1)}h (Meta: ${targetHours.toFixed(1)}h • Atraso de ${Math.abs(remaining).toFixed(1)}h)`,
+            badgeClass: 'bg-red-100 text-red-800 border-red-300',
+            cardBorder: 'border-red-300 bg-red-50/25'
+          };
+        }
+        if (remaining <= warnThreshold) {
+          return {
+            code: 'upcoming',
+            label: 'Próxima do Vencimento',
+            detail: `Aeronave com ${currentHours.toFixed(1)}h (Faltam ${remaining.toFixed(1)}h para meta de ${targetHours.toFixed(1)}h)`,
+            badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
+            cardBorder: 'border-amber-300 bg-amber-50/20'
+          };
+        }
+        return {
+          code: 'ontrack',
+          label: 'Em Dia',
+          detail: `Aeronave com ${currentHours.toFixed(1)}h (Próxima revisão em ${targetHours.toFixed(1)}h • Restam ${remaining.toFixed(1)}h)`,
+          badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          cardBorder: 'border-slate-200 bg-white'
+        };
+      }
+
+      if (plan.criteria === 'Data / Dias') {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const dueDate = new Date(String(plan.nextDue) + 'T00:00:00');
+        const validDate = !isNaN(dueDate.getTime());
+        const diffDays = validDate ? Math.ceil((dueDate - today) / (1000 * 60 * 60 * 24)) : 0;
+
+        if (!validDate || diffDays < 0) {
+          return {
+            code: 'overdue',
+            label: 'Vencida / Crítica',
+            detail: `Data prevista: ${plan.nextDue} (${validDate ? `Atraso de ${Math.abs(diffDays)} dia(s)` : 'Data inválida'})`,
+            badgeClass: 'bg-red-100 text-red-800 border-red-300',
+            cardBorder: 'border-red-300 bg-red-50/25'
+          };
+        }
+        if (diffDays <= 3) {
+          return {
+            code: 'upcoming',
+            label: 'Próxima do Vencimento',
+            detail: `Prevista para ${plan.nextDue} (${diffDays === 0 ? 'Vence hoje' : `Faltam ${diffDays} dia(s)`})`,
+            badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
+            cardBorder: 'border-amber-300 bg-amber-50/20'
+          };
+        }
+        return {
+          code: 'ontrack',
+          label: 'Em Dia',
+          detail: `Prevista para ${plan.nextDue} (Daqui a ${diffDays} dia(s))`,
+          badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+          cardBorder: 'border-slate-200 bg-white'
+        };
+      }
+
+      // Critério: Ciclos de Bateria
+      const targetCycles = Number(plan.nextDue) || 1500;
+      const remainingCycles = targetCycles - maxBatCycles;
+      if (remainingCycles <= 0) {
+        return {
+          code: 'overdue',
+          label: 'Vencida / Crítica',
+          detail: `Maior ciclo na frota: ${maxBatCycles} ciclos (Limite/Meta: ${targetCycles})`,
+          badgeClass: 'bg-red-100 text-red-800 border-red-300',
+          cardBorder: 'border-red-300 bg-red-50/25'
+        };
+      }
+      if (remainingCycles <= Math.max(50, interval * 0.3)) {
+        return {
+          code: 'upcoming',
+          label: 'Próxima do Vencimento',
+          detail: `Maior ciclo: ${maxBatCycles} (Faltam ${remainingCycles} ciclos para ${targetCycles})`,
+          badgeClass: 'bg-amber-100 text-amber-800 border-amber-300',
+          cardBorder: 'border-amber-300 bg-amber-50/20'
+        };
+      }
+      return {
+        code: 'ontrack',
+        label: 'Em Dia',
+        detail: `Maior ciclo: ${maxBatCycles} (Próxima meta: ${targetCycles} ciclos • Restam ${remainingCycles})`,
+        badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        cardBorder: 'border-slate-200 bg-white'
+      };
+    }
+
+    function getMetrics() {
+      const bats = appState.batteries;
+      const criticalBats = bats.filter(b => Number(b.cycles) > (Number(b.limit) || 1500) || b.stage === 'Quarentena/Descarte');
+      const healthyBats = bats.filter(b => Number(b.cycles) <= (Number(b.limit) || 1500) && b.stage !== 'Quarentena/Descarte');
+
+      const f1All = bats.filter(b => b.front === 'Frente 1');
+      const f2All = bats.filter(b => b.front === 'Frente 2');
+      const f1Healthy = f1All.filter(b => Number(b.cycles) <= (Number(b.limit) || 1500) && b.stage !== 'Quarentena/Descarte').length;
+      const f2Healthy = f2All.filter(b => Number(b.cycles) <= (Number(b.limit) || 1500) && b.stage !== 'Quarentena/Descarte').length;
+
+      const deficitTotal = Math.max(0, TOTAL_TARGET_BATTERIES - healthyBats.length);
+      const deficitF1 = Math.max(0, TARGET_BATTERIES_PER_FRONT - f1Healthy);
+      const deficitF2 = Math.max(0, TARGET_BATTERIES_PER_FRONT - f2Healthy);
+
+      // Consistente com a tabela do almoxarifado e lista automática de compras
+      const lowStockParts = appState.parts.filter(p => Number(p.qty) < Number(p.minQty));
+      const openMaintenances = appState.maintenances.filter(m => m.status !== 'Resolvido');
+
+      const prevEvaluated = (appState.preventives || []).map(p => ({ ...p, evalStatus: evaluatePreventiveStatus(p) }));
+      const overduePreventives = prevEvaluated.filter(p => p.evalStatus.code === 'overdue');
+      const upcomingPreventives = prevEvaluated.filter(p => p.evalStatus.code === 'upcoming');
+      const alertPreventives = prevEvaluated.filter(p => p.evalStatus.code !== 'ontrack');
+
+      return {
+        totalDrones: appState.drones.length,
+        opDrones: appState.drones.filter(d => d.status === 'Operacional').length,
+        totalBats: bats.length,
+        criticalBatsCount: criticalBats.length,
+        healthyBatsCount: healthyBats.length,
+        deficitTotal,
+        deficitF1,
+        deficitF2,
+        f1All,
+        f2All,
+        f1Healthy,
+        f2Healthy,
+        totalPartsSku: appState.parts.length,
+        totalPartsUnits: appState.parts.reduce((acc, p) => acc + Number(p.qty), 0),
+        lowStockParts,
+        openMaintenances,
+        prevEvaluated,
+        overduePreventives,
+        upcomingPreventives,
+        alertPreventives
+      };
+    }
+
+    function getConsolidatedPurchaseList() {
+      const m = getMetrics();
+      const items = [];
+      const dismissed = new Set(appState.dismissedAutoPurchaseIds || []);
+      const overrides = appState.autoPurchaseOverrides || {};
+
+      if (m.deficitTotal > 0 && !dismissed.has('AUTO-BAT-DB800')) {
+        const baseItem = {
+          id: 'AUTO-BAT-DB800',
+          isAuto: true,
+          code: 'DB800-DJI-T25',
+          internalCode: 'BAT-DB800',
+          desc: `Bateria Inteligente de Voo DJI DB800 (Agras T25 / T25P) — Reposição de ${m.criticalBatsCount} críticas + cobertura para meta de 20 unidades`,
+          model: 'T25P / T25 • Frentes 1 e 2',
+          category: 'Bateria Crítica',
+          qty: m.deficitTotal,
+          priority: 'Urgente',
+          supplier: 'Revenda Autorizada DJI',
+          status: 'Pendente',
+          reason: `Saldo saudável atual: ${m.healthyBatsCount} de 20 necessárias (Frente 1: ${m.f1Healthy}/10 | Frente 2: ${m.f2Healthy}/10 • Rodízio Operação/Carregando/Fria).`
+        };
+        items.push(overrides['AUTO-BAT-DB800'] ? { ...baseItem, ...overrides['AUTO-BAT-DB800'] } : baseItem);
+      }
+
+      appState.parts.forEach(p => {
+        const autoId = 'AUTO-' + p.id;
+        if (dismissed.has(autoId)) return;
+        const deficit = Number(p.minQty) - Number(p.qty);
+        if (deficit > 0) {
+          const basePartItem = {
+            id: autoId,
+            isAuto: true,
+            code: p.djiCode,
+            internalCode: p.internalCode || '-',
+            desc: `${p.desc}`,
+            model: p.model,
+            category: p.scenario,
+            qty: deficit,
+            priority: p.scenario === 'PRIORIDADE' ? 'Urgente' : 'Alta',
+            supplier: 'Almoxarifado / Suprimentos DJI',
+            status: 'Pendente',
+            reason: `Estoque atual (${p.qty} un.) abaixo do mínimo estabelecido (${p.minQty} un.).`
+          };
+          items.push(overrides[autoId] ? { ...basePartItem, ...overrides[autoId] } : basePartItem);
+        }
+      });
+
+      (appState.purchaseItems || []).forEach(c => {
+        items.push({
+          ...c,
+          isAuto: false
+        });
+      });
+
+      return items;
+    }
+
+    function updateAllBadges() {
+      const m = getMetrics();
+      const reqList = getConsolidatedPurchaseList();
+      const totalReqUnits = reqList.reduce((acc, i) => acc + Number(i.qty), 0);
+
+      document.getElementById('nav-badge-drones').textContent = m.totalDrones;
+      document.getElementById('nav-badge-bat').textContent = `${m.criticalBatsCount} Crít.`;
+      document.getElementById('nav-badge-parts').textContent = m.totalPartsSku;
+      document.getElementById('nav-badge-maint').textContent = m.openMaintenances.length;
+      document.getElementById('nav-badge-prev').textContent = m.alertPreventives.length;
+      document.getElementById('nav-badge-req').textContent = totalReqUnits;
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO, TOASTS E MODAIS
+    // =========================================================================
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      toggleSidebar(false);
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tab) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all';
+        }
+      });
+
+      const meta = {
+        dashboard: { title: 'Dashboard Executivo de Operações', crumb: '/ Dashboard Executivo' },
+        drones: { title: 'Frota de Drones (Cadastro & Telemetria)', crumb: '/ Frota de Drones' },
+        batteries: { title: 'Baterias & Rodízio Térmico (Meta 20 Un.)', crumb: '/ Baterias & Rodízio' },
+        inventory: { title: 'Almoxarifado & Catálogo Técnico DJI', crumb: '/ Almoxarifado & Peças' },
+        maintenance: { title: 'Manutenções & Ocorrências de Telemetria', crumb: '/ Manutenções & Alertas' },
+        preventive: { title: 'Manutenção Preventiva da Frota de Drones', crumb: '/ Preventiva' },
+        procurement: { title: 'Requisição de Compras & Exportação', crumb: '/ Compras' }
+      };
+
+      document.getElementById('header-title').textContent = meta[tab].title;
+      document.getElementById('header-breadcrumb').textContent = meta[tab].crumb;
+      renderCurrentView();
+      window.scrollTo(0, 0);
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'critical' ? 'bg-red-700' : type === 'warning' ? 'bg-[#D97706]' : 'bg-[#0F3D2E]';
+      el.className = `${bg} text-white px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto border border-white/15`;
+      el.innerHTML = `<span>${type === 'critical' ? '⚠️' : '✓'}</span><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const btn = document.getElementById('confirm-execute-btn');
+      btn.onclick = () => {
+        closeModal('modal-confirm');
+        onConfirm();
+      };
+      openModal('modal-confirm');
+    }
+
+    // Fecha modais abertos ao pressionar ESC
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['modal-drone', 'modal-battery', 'modal-part', 'modal-maintenance', 'modal-preventive', 'modal-purchase', 'modal-confirm'].forEach(closeModal);
+      }
+    });
+
+    // =========================================================================
+    // CRUD 1: DRONES (AERONAVES)
+    // =========================================================================
+    function openDroneModal(droneId = null) {
+      const title = document.getElementById('modal-drone-title');
+      if (droneId) {
+        const d = appState.drones.find(item => item.id === droneId);
+        if (!d) return;
+        title.textContent = `Editar Aeronave • ${d.prefix}`;
+        document.getElementById('drone-edit-id').value = d.id;
+        document.getElementById('drone-prefix').value = d.prefix;
+        document.getElementById('drone-model').value = d.model;
+        document.getElementById('drone-serial').value = d.serial;
+        document.getElementById('drone-front').value = d.front;
+        document.getElementById('drone-hours').value = d.hours;
+        document.getElementById('drone-hectares').value = d.hectares;
+        document.getElementById('drone-status').value = d.status;
+        document.getElementById('drone-pilot').value = d.pilot;
+        document.getElementById('drone-notes').value = d.notes || '';
+      } else {
+        title.textContent = 'Cadastrar Nova Aeronave (Drone Agrícola)';
+        document.getElementById('drone-edit-id').value = '';
+        document.getElementById('drone-prefix').value = `AGV-DRN-${String(appState.drones.length + 1).padStart(2, '0')}`;
+        document.getElementById('drone-model').value = 'DJI Agras T25P';
+        document.getElementById('drone-serial').value = '';
+        document.getElementById('drone-front').value = 'Frente 1';
+        document.getElementById('drone-hours').value = 0;
+        document.getElementById('drone-hectares').value = 0;
+        document.getElementById('drone-status').value = 'Operacional';
+        document.getElementById('drone-pilot').value = '';
+        document.getElementById('drone-notes').value = '';
+      }
+      openModal('modal-drone');
+    }
+
+    function saveDrone(e) {
+      e.preventDefault();
+      const editId = document.getElementById('drone-edit-id').value;
+      const payload = {
+        prefix: document.getElementById('drone-prefix').value.trim(),
+        model: document.getElementById('drone-model').value,
+        serial: document.getElementById('drone-serial').value.trim(),
+        front: document.getElementById('drone-front').value,
+        hours: parseFloat(document.getElementById('drone-hours').value) || 0,
+        hectares: parseInt(document.getElementById('drone-hectares').value, 10) || 0,
+        status: document.getElementById('drone-status').value,
+        pilot: document.getElementById('drone-pilot').value.trim(),
+        notes: document.getElementById('drone-notes').value.trim()
+      };
+
+      if (editId) {
+        const idx = appState.drones.findIndex(d => d.id === editId);
+        if (idx !== -1) appState.drones[idx] = { ...appState.drones[idx], ...payload };
+        showToast(`Aeronave ${payload.prefix} atualizada!`);
+      } else {
+        appState.drones.push({ id: 'DRN-' + Date.now(), ...payload });
+        showToast(`Aeronave ${payload.prefix} cadastrada na frota!`);
+      }
+
+      saveState();
+      closeModal('modal-drone');
+      renderCurrentView();
+    }
+
+    function deleteDrone(droneId) {
+      const d = appState.drones.find(item => item.id === droneId);
+      if (!d) return;
+      openConfirmModal(
+        `Excluir Aeronave ${d.prefix}?`,
+        `Deseja remover permanentemente o drone ${d.prefix} (${d.model} • S/N: ${d.serial}) do cadastro da Agrovale?`,
+        () => {
+          appState.drones = appState.drones.filter(item => item.id !== droneId);
+          saveState();
+          renderCurrentView();
+          showToast(`Aeronave ${d.prefix} removida.`, 'warning');
+        }
+      );
+    }
+
+    // =========================================================================
+    // CRUD 2: BATERIAS INTELIGENTES DJI
+    // =========================================================================
+    function openBatteryModal(batId = null) {
+      const title = document.getElementById('modal-battery-title');
+      if (batId) {
+        const b = appState.batteries.find(item => item.id === batId);
+        if (!b) return;
+        title.textContent = `Editar Bateria • Etiqueta ${b.label}`;
+        document.getElementById('bat-edit-id').value = b.id;
+        document.getElementById('bat-label').value = b.label;
+        document.getElementById('bat-serial').value = b.serial || '';
+        document.getElementById('bat-model').value = b.model;
+        document.getElementById('bat-front').value = b.front;
+        document.getElementById('bat-cycles').value = b.cycles;
+        document.getElementById('bat-limit').value = b.limit || 1500;
+        document.getElementById('bat-stage').value = b.stage;
+        document.getElementById('bat-notes').value = b.notes || '';
+      } else {
+        title.textContent = 'Cadastrar Nova Bateria Inteligente DJI';
+        document.getElementById('bat-edit-id').value = '';
+        document.getElementById('bat-label').value = `${appState.batteries.length + 1}/10`;
+        document.getElementById('bat-serial').value = `DB800-NEW-${String(appState.batteries.length + 1).padStart(2, '0')}`;
+        document.getElementById('bat-model').value = 'DB800 (T25/T25P)';
+        document.getElementById('bat-front').value = 'Frente 1';
+        document.getElementById('bat-cycles').value = 0;
+        document.getElementById('bat-limit').value = 1500;
+        document.getElementById('bat-stage').value = 'Fria / Pronta para Voo';
+        document.getElementById('bat-notes').value = 'Unidade nova incorporada à frota.';
+      }
+      openModal('modal-battery');
+    }
+
+    function saveBattery(e) {
+      e.preventDefault();
+      const editId = document.getElementById('bat-edit-id').value;
+      const cycles = parseInt(document.getElementById('bat-cycles').value, 10) || 0;
+      const limit = parseInt(document.getElementById('bat-limit').value, 10) || 1500;
+      let stage = document.getElementById('bat-stage').value;
+      if (cycles > limit && stage !== 'Quarentena/Descarte') {
+        stage = 'Quarentena/Descarte';
+      }
+
+      const payload = {
+        label: document.getElementById('bat-label').value.trim(),
+        serial: document.getElementById('bat-serial').value.trim(),
+        model: document.getElementById('bat-model').value,
+        front: document.getElementById('bat-front').value,
+        cycles,
+        limit,
+        stage,
+        notes: document.getElementById('bat-notes').value.trim()
+      };
+
+      if (editId) {
+        const idx = appState.batteries.findIndex(b => b.id === editId);
+        if (idx !== -1) appState.batteries[idx] = { ...appState.batteries[idx], ...payload };
+        showToast(`Bateria ${payload.label} (${payload.front}) atualizada!`);
+      } else {
+        appState.batteries.push({ id: 'BAT-' + Date.now(), ...payload });
+        showToast(`Bateria ${payload.label} adicionada à ${payload.front}!`);
+      }
+
+      saveState();
+      closeModal('modal-battery');
+      renderCurrentView();
+    }
+
+    function incrementBatteryCycle(batId) {
+      const b = appState.batteries.find(item => item.id === batId);
+      if (!b) return;
+      b.cycles = (Number(b.cycles) || 0) + 1;
+      const limit = Number(b.limit) || 1500;
+      if (b.cycles > limit) {
+        b.stage = 'Quarentena/Descarte';
+        showToast(`Bateria ${b.label} (${b.front}) atingiu ${b.cycles} ciclos (> ${limit}) e entrou em Quarentena!`, 'critical');
+      } else {
+        showToast(`+1 ciclo registrado na Bateria ${b.label} (${b.front}) → ${b.cycles} ciclos.`);
+      }
+      saveState();
+      renderCurrentView();
+    }
+
+    function cycleThermalStage(batId) {
+      const b = appState.batteries.find(item => item.id === batId);
+      if (!b) return;
+      const limit = Number(b.limit) || 1500;
+      if (Number(b.cycles) > limit) {
+        showToast(`Bateria ${b.label} ultrapassou ${limit} ciclos. Edite ou substitua antes de liberar para voo.`, 'critical');
+        return;
+      }
+      const stages = ['Fria / Pronta para Voo', 'Em Operação', 'Carregando'];
+      const next = stages[(stages.indexOf(b.stage) + 1) % stages.length];
+      b.stage = next;
+      saveState();
+      renderCurrentView();
+      showToast(`Estágio térmico da Bateria ${b.label}: ${next}`);
+    }
+
+    function deleteBattery(batId) {
+      const b = appState.batteries.find(item => item.id === batId);
+      if (!b) return;
+      openConfirmModal(
+        `Excluir Bateria ${b.label} (${b.front})?`,
+        `Deseja remover a bateria ${b.label} (Série: ${b.serial} • ${b.cycles} ciclos)? O déficit de compras será recalculado automaticamente.`,
+        () => {
+          appState.batteries = appState.batteries.filter(item => item.id !== batId);
+          saveState();
+          renderCurrentView();
+          showToast(`Bateria ${b.label} excluída.`, 'warning');
+        }
+      );
+    }
+
+
+    // =========================================================================
+    // REGISTRO DE BATERIA POR FOTO (CAMERA / GALERIA NO NAVEGADOR)
+    // A tela "Bateria Inteligente" nao mostra serial: o usuario seleciona a
+    // bateria cadastrada (ou cadastra nova pelo serial da etiqueta) e confirma
+    // os numeros vistos na foto. A foto fica so na tela, nao e enviada.
+    // =========================================================================
+    function openPhotoModal() {
+      const select = document.getElementById('photo-target');
+      const options = appState.batteries.map(b =>
+        `<option value="${escapeHtml(b.id)}">Bateria ${escapeHtml(b.label)} • ${escapeHtml(b.front)} • ${Number(b.cycles) || 0} ciclos • ${escapeHtml(b.serial || 'sem serial')}</option>`
+      ).join('');
+      select.innerHTML = options + '<option value="__new__">+ Cadastrar bateria nova (serial da etiqueta)</option>';
+      document.getElementById('photo-error').classList.add('hidden');
+      togglePhotoNewFields();
+      openModal('modal-photo');
+    }
+
+    function togglePhotoNewFields() {
+      const isNew = document.getElementById('photo-target').value === '__new__';
+      const wrap = document.getElementById('photo-new-fields');
+      wrap.classList.toggle('hidden', !isNew);
+      wrap.classList.toggle('grid', isNew);
+    }
+
+    function handlePhotoFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = document.getElementById('photo-preview');
+      img.src = url;
+      document.getElementById('photo-preview-wrap').classList.remove('hidden');
+      showToast('Foto carregada — confere os números e confirma abaixo.');
+    }
+
+    function savePhotoReading(e) {
+      e.preventDefault();
+      const err = document.getElementById('photo-error');
+      const fail = (msg) => { err.textContent = msg; err.classList.remove('hidden'); };
+      err.classList.add('hidden');
+      const cycles = parseInt(document.getElementById('photo-cycles').value, 10);
+      if (!Number.isFinite(cycles) || cycles < 0) return fail('Informa o número de ciclos que aparece na foto (ex.: 827).');
+      const voltage = document.getElementById('photo-voltage').value.trim();
+      const temp = document.getElementById('photo-temp').value.trim();
+      const current = document.getElementById('photo-current').value.trim();
+      const now = new Date();
+      const stamp = now.toLocaleDateString('pt-BR') + ' ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const reading = [`Leitura por foto em ${stamp}: ${cycles} ciclos`,
+        voltage ? `tensão ${voltage} V` : '', temp ? `temperatura ${temp} °C` : '',
+        current ? `corrente ${current} A` : ''].filter(Boolean).join(', ') + '.';
+      const targetId = document.getElementById('photo-target').value;
+      let battery;
+      if (targetId === '__new__') {
+        const label = document.getElementById('photo-label').value.trim();
+        const serial = document.getElementById('photo-serial').value.trim();
+        if (!label || !serial) return fail('Para cadastrar bateria nova, informa a etiqueta e o serial da etiqueta física.');
+        const norm = (v) => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const existing = appState.batteries.find(b => norm(b.serial) === norm(serial));
+        if (existing) {
+          battery = existing;
+        } else {
+          battery = { id: 'BAT-' + Date.now(), label, serial, model: 'DB800 (T25/T25P)',
+            front: document.getElementById('photo-front').value, cycles, limit: 1500,
+            stage: 'Em Operação', notes: '' };
+          appState.batteries.push(battery);
+        }
+      } else {
+        battery = appState.batteries.find(b => b.id === targetId);
+        if (!battery) return fail('Seleciona qual bateria é essa na lista.');
+      }
+      battery.cycles = cycles;
+      const limit = Number(battery.limit) || 1500;
+      if (cycles > limit) battery.stage = 'Quarentena/Descarte';
+      battery.notes = (battery.notes ? battery.notes + ' ' : '') + reading;
+      saveState();
+      closeModal('modal-photo');
+      switchTab('batteries');
+      showToast(cycles > limit
+        ? `Bateria ${battery.label}: ${cycles} ciclos — acima do limite de ${limit}, entrou em quarentena.`
+        : `Bateria ${battery.label} atualizada: ${cycles} ciclos registrados.`,
+        cycles > limit ? 'critical' : 'success');
+    }
+
+    // =========================================================================
+    // CRUD 3: ALMOXARIFADO & PEÇAS
+    // =========================================================================
+    function openPartModal(partId = null) {
+      const title = document.getElementById('modal-part-title');
+      if (partId) {
+        const p = appState.parts.find(item => item.id === partId);
+        if (!p) return;
+        title.textContent = `Editar Peça • ${p.djiCode}`;
+        document.getElementById('part-edit-id').value = p.id;
+        document.getElementById('part-dji-code').value = p.djiCode;
+        document.getElementById('part-internal-code').value = p.internalCode || '';
+        document.getElementById('part-desc').value = p.desc;
+        document.getElementById('part-category').value = p.category || 'Propulsão/Motores';
+        document.getElementById('part-scenario').value = p.scenario;
+        document.getElementById('part-model').value = p.model;
+        document.getElementById('part-qty').value = p.qty;
+        document.getElementById('part-min-qty').value = p.minQty;
+      } else {
+        title.textContent = 'Cadastrar Nova Peça / Componente';
+        document.getElementById('part-edit-id').value = '';
+        document.getElementById('part-dji-code').value = '';
+        document.getElementById('part-internal-code').value = '';
+        document.getElementById('part-desc').value = '';
+        document.getElementById('part-category').value = 'Propulsão/Motores';
+        document.getElementById('part-scenario').value = 'USO DIRETO';
+        document.getElementById('part-model').value = 'T25P';
+        document.getElementById('part-qty').value = 2;
+        document.getElementById('part-min-qty').value = 2;
+      }
+      openModal('modal-part');
+    }
+
+    function savePart(e) {
+      e.preventDefault();
+      const editId = document.getElementById('part-edit-id').value;
+      const payload = {
+        djiCode: document.getElementById('part-dji-code').value.trim(),
+        internalCode: document.getElementById('part-internal-code').value.trim() || '-',
+        desc: document.getElementById('part-desc').value.trim(),
+        category: document.getElementById('part-category').value,
+        scenario: document.getElementById('part-scenario').value,
+        model: document.getElementById('part-model').value,
+        qty: parseInt(document.getElementById('part-qty').value, 10) || 0,
+        minQty: parseInt(document.getElementById('part-min-qty').value, 10) || 0
+      };
+
+      if (editId) {
+        const idx = appState.parts.findIndex(p => p.id === editId);
+        if (idx !== -1) appState.parts[idx] = { ...appState.parts[idx], ...payload };
+        showToast(`Peça ${payload.djiCode} atualizada!`);
+      } else {
+        appState.parts.unshift({ id: 'PRT-' + Date.now(), ...payload });
+        showToast(`Peça ${payload.djiCode} cadastrada no almoxarifado!`);
+      }
+
+      saveState();
+      closeModal('modal-part');
+      renderCurrentView();
+    }
+
+    function adjustPartStock(partId, delta) {
+      const p = appState.parts.find(item => item.id === partId);
+      if (!p) return;
+      p.qty = Math.max(0, Number(p.qty) + delta);
+      saveState();
+      updateInventoryTable();
+      showToast(`Saldo ${p.djiCode}: ${p.qty} un.`);
+    }
+
+    function deletePart(partId) {
+      const p = appState.parts.find(item => item.id === partId);
+      if (!p) return;
+      openConfirmModal(
+        `Excluir Peça ${p.djiCode}?`,
+        `Deseja remover "${p.desc}" do catálogo do almoxarifado?`,
+        () => {
+          appState.parts = appState.parts.filter(item => item.id !== partId);
+          saveState();
+          updateInventoryTable();
+          showToast(`Peça ${p.djiCode} removida.`, 'warning');
+        }
+      );
+    }
+
+    // Corrigido: usa appState.purchaseItems com todos os campos esperados pela tela de Compras
+    function addCustomPartToPurchase(partId) {
+      const p = appState.parts.find(item => item.id === partId);
+      if (!p) return;
+      if (!Array.isArray(appState.purchaseItems)) appState.purchaseItems = [];
+      const existing = appState.purchaseItems.find(c => c.code === p.djiCode);
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 0) + 1;
+      } else {
+        appState.purchaseItems.unshift({
+          id: 'REQ-' + Date.now(),
+          code: p.djiCode,
+          internalCode: p.internalCode || '-',
+          desc: p.desc,
+          model: p.model,
+          category: p.scenario,
+          qty: 1,
+          priority: p.scenario === 'PRIORIDADE' ? 'Urgente' : 'Alta',
+          supplier: 'Almoxarifado / Suprimentos DJI',
+          status: 'Pendente',
+          reason: `Solicitação manual de reforço de estoque (Saldo atual: ${p.qty} un.).`
+        });
+      }
+      saveState();
+      showToast(`Peça ${p.djiCode} adicionada à Requisição de Compras!`);
+    }
+
+    // =========================================================================
+    // CRUD 4: MANUTENÇÕES & OCORRÊNCIAS DE TELEMETRIA
+    // =========================================================================
+    function populateMaintenanceSelects() {
+      const droneSel = document.getElementById('maint-drone');
+      droneSel.innerHTML = appState.drones.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.prefix)} (${escapeHtml(d.model)} • ${escapeHtml(d.front)})</option>`).join('');
+
+      const batSel = document.getElementById('maint-battery');
+      batSel.innerHTML = '<option value="">-- Nenhuma bateria vinculada --</option>' +
+        appState.batteries.map(b => `<option value="${escapeHtml(b.id)}">Bat ${escapeHtml(b.label)} (${escapeHtml(b.front)} • ${b.cycles} ciclos)</option>`).join('');
+
+      const partSel = document.getElementById('maint-part');
+      partSel.innerHTML = '<option value="">-- Nenhuma peça substituída --</option>' +
+        appState.parts.map(p => `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.djiCode)}] ${escapeHtml(p.desc)} (Saldo: ${p.qty})</option>`).join('');
+    }
+
+    function openMaintenanceModal(maintId = null, preselectedDroneId = null) {
+      populateMaintenanceSelects();
+      const title = document.getElementById('modal-maint-title');
+      const deductBox = document.getElementById('maint-deduct-box');
+
+      if (maintId) {
+        const m = appState.maintenances.find(item => item.id === maintId);
+        if (!m) return;
+        title.textContent = `Editar Registro • ${m.id}`;
+        document.getElementById('maint-edit-id').value = m.id;
+        document.getElementById('maint-date').value = m.date;
+        document.getElementById('maint-drone').value = m.droneId;
+        document.getElementById('maint-type').value = m.type;
+        document.getElementById('maint-severity').value = m.severity;
+        document.getElementById('maint-status').value = m.status;
+        document.getElementById('maint-battery').value = m.batteryId || '';
+        document.getElementById('maint-part').value = m.partId || '';
+        document.getElementById('maint-message').value = m.message;
+        document.getElementById('maint-action').value = m.action || '';
+        deductBox.classList.add('hidden');
+      } else {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('pt-BR') + ' • ' + now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        title.textContent = 'Novo Registro de Ocorrência / Manutenção';
+        document.getElementById('maint-edit-id').value = '';
+        document.getElementById('maint-date').value = dateStr;
+        if (preselectedDroneId) document.getElementById('maint-drone').value = preselectedDroneId;
+        document.getElementById('maint-type').value = 'Alerta de Telemetria';
+        document.getElementById('maint-severity').value = 'Crítica';
+        document.getElementById('maint-status').value = 'Aberto';
+        document.getElementById('maint-battery').value = '';
+        document.getElementById('maint-part').value = '';
+        document.getElementById('maint-message').value = '';
+        document.getElementById('maint-action').value = '';
+        deductBox.classList.remove('hidden');
+      }
+      openModal('modal-maintenance');
+    }
+
+    function saveMaintenance(e) {
+      e.preventDefault();
+      const editId = document.getElementById('maint-edit-id').value;
+      const droneId = document.getElementById('maint-drone').value;
+      const batId = document.getElementById('maint-battery').value;
+      const partId = document.getElementById('maint-part').value;
+
+      const droneObj = appState.drones.find(d => d.id === droneId);
+      const batObj = appState.batteries.find(b => b.id === batId);
+      const partObj = appState.parts.find(p => p.id === partId);
+
+      const payload = {
+        date: document.getElementById('maint-date').value.trim(),
+        droneId,
+        droneLabel: droneObj ? `${droneObj.prefix} (${droneObj.model})` : 'Drone não especificado',
+        batteryId: batId,
+        batteryLabel: batObj ? `Bat ${batObj.label} (${batObj.cycles} ciclos)` : 'Nenhuma',
+        partId,
+        partLabel: partObj ? `${partObj.djiCode} - ${partObj.desc}` : 'Nenhuma peça substituída',
+        type: document.getElementById('maint-type').value,
+        severity: document.getElementById('maint-severity').value,
+        status: document.getElementById('maint-status').value,
+        message: document.getElementById('maint-message').value.trim(),
+        action: document.getElementById('maint-action').value.trim()
+      };
+
+      if (editId) {
+        const idx = appState.maintenances.findIndex(m => m.id === editId);
+        if (idx !== -1) appState.maintenances[idx] = { ...appState.maintenances[idx], ...payload };
+        showToast(`Registro ${editId} atualizado!`);
+      } else {
+        const newId = generateNextSequentialId(appState.maintenances, 'MNT-', 3);
+        appState.maintenances.unshift({ id: newId, ...payload });
+
+        if (partObj && document.getElementById('maint-deduct-stock').checked) {
+          partObj.qty = Math.max(0, Number(partObj.qty) - 1);
+          showToast(`Ocorrência ${newId} salva e baixa de 1 un. em ${partObj.djiCode}!`);
+        } else {
+          showToast(`Ocorrência ${newId} registrada com sucesso!`);
+        }
+      }
+
+      saveState();
+      closeModal('modal-maintenance');
+      renderCurrentView();
+    }
+
+    function toggleMaintenanceStatus(maintId) {
+      const m = appState.maintenances.find(item => item.id === maintId);
+      if (!m) return;
+      const order = ['Aberto', 'Em Análise', 'Resolvido'];
+      m.status = order[(order.indexOf(m.status) + 1) % order.length];
+      saveState();
+      renderCurrentView();
+      showToast(`Status de ${m.id} alterado para: ${m.status}`);
+    }
+
+    function deleteMaintenance(maintId) {
+      openConfirmModal(
+        `Excluir Registro ${maintId}?`,
+        'Tem certeza que deseja apagar este registro de manutenção/telemetria?',
+        () => {
+          appState.maintenances = appState.maintenances.filter(item => item.id !== maintId);
+          saveState();
+          renderCurrentView();
+          showToast(`Registro ${maintId} excluído.`, 'warning');
+        }
+      );
+    }
+
+    // =========================================================================
+    // CRUD 5: MANUTENÇÃO PREVENTIVA DA FROTA DE DRONES
+    // =========================================================================
+    function populatePreventiveSelects() {
+      const droneSel = document.getElementById('prev-drone');
+      droneSel.innerHTML = appState.drones.map(d => `<option value="${escapeHtml(d.id)}">${escapeHtml(d.prefix)} • ${escapeHtml(d.model)} (${escapeHtml(d.front)} • ${Number(d.hours).toFixed(1)}h)</option>`).join('');
+
+      const partSel = document.getElementById('prev-part');
+      partSel.innerHTML = '<option value="">-- Nenhuma peça específica vinculada --</option>' +
+        appState.parts.map(p => `<option value="${escapeHtml(p.id)}">[${escapeHtml(p.djiCode)}] ${escapeHtml(p.desc)} (${escapeHtml(p.model)})</option>`).join('');
+    }
+
+    function togglePreventiveCriteriaFields() {
+      const crit = document.getElementById('prev-criteria').value;
+      const label = document.getElementById('prev-next-label');
+      const input = document.getElementById('prev-next-due');
+      if (crit === 'Horas de Voo') {
+        label.textContent = 'Próxima Meta (Horas) *';
+        input.type = 'number';
+        input.step = '0.5';
+        input.placeholder = 'Ex: 460.0';
+      } else if (crit === 'Data / Dias') {
+        label.textContent = 'Próxima Data Prevista *';
+        input.type = 'date';
+        input.removeAttribute('step');
+      } else {
+        label.textContent = 'Próxima Meta (Ciclos) *';
+        input.type = 'number';
+        input.step = '1';
+        input.placeholder = 'Ex: 1500';
+      }
+    }
+
+    function openPreventiveModal(prevId = null) {
+      populatePreventiveSelects();
+      const title = document.getElementById('modal-preventive-title');
+      if (prevId) {
+        const p = (appState.preventives || []).find(item => item.id === prevId);
+        if (!p) return;
+        title.textContent = `Editar Plano Preventivo • ${p.id}`;
+        document.getElementById('prev-edit-id').value = p.id;
+        document.getElementById('prev-title').value = p.title;
+        document.getElementById('prev-drone').value = p.droneId || (appState.drones[0] ? appState.drones[0].id : '');
+        document.getElementById('prev-criteria').value = p.criteria;
+        togglePreventiveCriteriaFields();
+        document.getElementById('prev-interval').value = p.interval;
+        document.getElementById('prev-next-due').value = p.nextDue;
+        document.getElementById('prev-owner').value = p.owner;
+        document.getElementById('prev-part').value = p.partId || '';
+        document.getElementById('prev-checklist').value = p.checklist || '';
+      } else {
+        title.textContent = 'Cadastrar Plano de Manutenção Preventiva';
+        document.getElementById('prev-edit-id').value = '';
+        document.getElementById('prev-title').value = '';
+        if (appState.drones[0]) document.getElementById('prev-drone').value = appState.drones[0].id;
+        document.getElementById('prev-criteria').value = 'Horas de Voo';
+        togglePreventiveCriteriaFields();
+        document.getElementById('prev-interval').value = 50;
+        const baseHours = appState.drones[0] ? (Number(appState.drones[0].hours) || 0) + 50 : 50;
+        document.getElementById('prev-next-due').value = baseHours;
+        document.getElementById('prev-owner').value = 'Equipe Manutenção Agrovale';
+        document.getElementById('prev-part').value = '';
+        document.getElementById('prev-checklist').value = '';
+      }
+      openModal('modal-preventive');
+    }
+
+    function savePreventive(e) {
+      e.preventDefault();
+      const editId = document.getElementById('prev-edit-id').value;
+      const droneId = document.getElementById('prev-drone').value;
+      const partId = document.getElementById('prev-part').value;
+      const criteria = document.getElementById('prev-criteria').value;
+      const interval = parseFloat(document.getElementById('prev-interval').value) || 1;
+      const rawNextDue = document.getElementById('prev-next-due').value;
+
+      const droneObj = appState.drones.find(d => d.id === droneId);
+      const partObj = appState.parts.find(p => p.id === partId);
+      const shortModel = droneObj ? droneObj.model.replace('DJI Agras ', '') : 'T25P';
+
+      const payload = {
+        title: document.getElementById('prev-title').value.trim(),
+        droneId,
+        droneLabel: droneObj ? `${droneObj.prefix} (${droneObj.model})` : 'Drone não especificado',
+        model: shortModel,
+        front: droneObj ? droneObj.front : 'Frente 1',
+        criteria,
+        interval,
+        nextDue: criteria === 'Data / Dias' ? rawNextDue : (parseFloat(rawNextDue) || 0),
+        owner: document.getElementById('prev-owner').value.trim(),
+        partId,
+        partLabel: partObj ? `${partObj.djiCode} - ${partObj.desc}` : 'Nenhuma peça vinculada',
+        checklist: document.getElementById('prev-checklist').value.trim()
+      };
+
+      if (editId) {
+        const idx = appState.preventives.findIndex(p => p.id === editId);
+        if (idx !== -1) {
+          appState.preventives[idx] = { ...appState.preventives[idx], ...payload };
+        }
+        showToast(`Plano preventivo ${editId} atualizado!`);
+      } else {
+        const newId = generateNextSequentialId(appState.preventives, 'PRV-', 3);
+        appState.preventives.unshift({
+          id: newId,
+          lastExecution: 'Ainda não executada',
+          ...payload
+        });
+        showToast(`Plano preventivo ${newId} agendado!`);
+      }
+
+      saveState();
+      closeModal('modal-preventive');
+      renderCurrentView();
+    }
+
+    function completePreventiveNow(prevId) {
+      const plan = (appState.preventives || []).find(p => p.id === prevId);
+      if (!plan) return;
+
+      const drone = appState.drones.find(d => d.id === plan.droneId);
+      const nowDateStr = new Date().toLocaleDateString('pt-BR');
+      const interval = Number(plan.interval) || 1;
+
+      if (plan.criteria === 'Horas de Voo') {
+        const currentDroneHours = drone ? Number(drone.hours) || 0 : 0;
+        const base = Math.max(currentDroneHours, Number(plan.nextDue) || 0);
+        plan.lastExecution = `${currentDroneHours.toFixed(1)}h • ${nowDateStr}`;
+        plan.nextDue = Number((base + interval).toFixed(1));
+      } else if (plan.criteria === 'Data / Dias') {
+        const baseDate = new Date();
+        plan.lastExecution = `${nowDateStr}`;
+        const nextD = new Date(baseDate.getTime() + interval * 24 * 60 * 60 * 1000);
+        plan.nextDue = getLocalISODate(nextD);
+      } else {
+        const maxBatCycles = appState.batteries.reduce((max, b) => Math.max(max, Number(b.cycles) || 0), 0);
+        const baseCycles = Math.max(maxBatCycles, Number(plan.nextDue) || 1500);
+        plan.lastExecution = `${maxBatCycles} ciclos • ${nowDateStr}`;
+        plan.nextDue = Math.round(baseCycles + interval);
+      }
+
+      saveState();
+      renderCurrentView();
+      showToast(`Preventiva "${plan.title}" concluída! Próxima meta recalculada.`);
+    }
+
+    function deletePreventive(prevId) {
+      const plan = (appState.preventives || []).find(p => p.id === prevId);
+      if (!plan) return;
+      openConfirmModal(
+        `Excluir Plano Preventivo ${plan.id}?`,
+        `Deseja remover "${plan.title}" da programação preventiva da frota?`,
+        () => {
+          appState.preventives = appState.preventives.filter(p => p.id !== prevId);
+          saveState();
+          renderCurrentView();
+          showToast(`Plano preventivo ${plan.id} removido.`, 'warning');
+        }
+      );
+    }
+
+    function generatePurchaseFromPreventive(prevId) {
+      const plan = (appState.preventives || []).find(p => p.id === prevId);
+      if (!plan) return;
+      const linkedPart = appState.parts.find(p => p.id === plan.partId);
+      const evalStatus = evaluatePreventiveStatus(plan);
+      const m = getMetrics();
+
+      if (plan.criteria === 'Ciclos de Bateria' && m.deficitTotal > 0) {
+        openPurchaseModal(null, {
+          code: 'DB800-DJI-T25',
+          internalCode: 'BAT-DB800',
+          desc: `Bateria Inteligente DB800 (${plan.model}) — Reposição preventiva (${plan.title})`,
+          model: `${plan.model} • ${plan.front}`,
+          qty: m.deficitTotal,
+          priority: 'Urgente',
+          supplier: 'Revenda Autorizada DJI',
+          status: 'Pendente',
+          reason: `Gerado a partir da preventiva ${plan.id} (${plan.title}).`
+        });
+        return;
+      }
+
+      openPurchaseModal(null, {
+        code: linkedPart ? linkedPart.djiCode : `PREV-${plan.id}`,
+        internalCode: linkedPart ? linkedPart.internalCode : '-',
+        desc: linkedPart ? `${linkedPart.desc} (Ref: ${plan.title})` : `Insumo / Peça para: ${plan.title}`,
+        model: `${plan.model} • ${plan.front}`,
+        qty: 2,
+        priority: evalStatus.code === 'overdue' ? 'Urgente' : 'Alta',
+        supplier: 'Suprimentos Agrovale / DJI',
+        status: 'Pendente',
+        reason: `Gerado a partir da manutenção preventiva ${plan.id} (${plan.droneLabel}).`
+      });
+    }
+
+    // =========================================================================
+    // CRUD 6: REQUISIÇÃO DE COMPRAS (CRIAR, EDITAR E REMOVER)
+    // =========================================================================
+    function openPurchaseModal(itemId = null, prefill = null) {
+      const title = document.getElementById('modal-purchase-title');
+      const allItems = getConsolidatedPurchaseList();
+
+      if (itemId) {
+        const found = allItems.find(i => i.id === itemId);
+        if (!found) return;
+        title.textContent = `Editar Requisição • ${found.code}`;
+        document.getElementById('pur-edit-id').value = found.id;
+        document.getElementById('pur-is-auto').value = found.isAuto ? '1' : '0';
+        document.getElementById('pur-code').value = found.code;
+        document.getElementById('pur-internal').value = found.internalCode || '';
+        document.getElementById('pur-desc').value = found.desc;
+        document.getElementById('pur-model').value = found.model || '';
+        document.getElementById('pur-qty').value = found.qty;
+        document.getElementById('pur-priority').value = found.priority || 'Alta';
+        document.getElementById('pur-supplier').value = found.supplier || '';
+        document.getElementById('pur-status').value = found.status || 'Pendente';
+        document.getElementById('pur-reason').value = found.reason || '';
+      } else {
+        title.textContent = 'Nova Requisição de Compra';
+        document.getElementById('pur-edit-id').value = '';
+        document.getElementById('pur-is-auto').value = '0';
+        document.getElementById('pur-code').value = prefill && prefill.code ? prefill.code : '';
+        document.getElementById('pur-internal').value = prefill && prefill.internalCode ? prefill.internalCode : '';
+        document.getElementById('pur-desc').value = prefill && prefill.desc ? prefill.desc : '';
+        document.getElementById('pur-model').value = prefill && prefill.model ? prefill.model : 'T25P';
+        document.getElementById('pur-qty').value = prefill && prefill.qty ? prefill.qty : 1;
+        document.getElementById('pur-priority').value = prefill && prefill.priority ? prefill.priority : 'Alta';
+        document.getElementById('pur-supplier').value = prefill && prefill.supplier ? prefill.supplier : '';
+        document.getElementById('pur-status').value = prefill && prefill.status ? prefill.status : 'Pendente';
+        document.getElementById('pur-reason').value = prefill && prefill.reason ? prefill.reason : '';
+      }
+      openModal('modal-purchase');
+    }
+
+    function savePurchaseItem(e) {
+      e.preventDefault();
+      const editId = document.getElementById('pur-edit-id').value;
+      const isAuto = document.getElementById('pur-is-auto').value === '1';
+
+      const payload = {
+        code: document.getElementById('pur-code').value.trim(),
+        internalCode: document.getElementById('pur-internal').value.trim() || '-',
+        desc: document.getElementById('pur-desc').value.trim(),
+        model: document.getElementById('pur-model').value.trim() || 'Geral',
+        qty: Math.max(1, parseInt(document.getElementById('pur-qty').value, 10) || 1),
+        priority: document.getElementById('pur-priority').value,
+        supplier: document.getElementById('pur-supplier').value.trim() || 'A definir',
+        status: document.getElementById('pur-status').value,
+        reason: document.getElementById('pur-reason').value.trim()
+      };
+
+      if (editId && isAuto) {
+        appState.autoPurchaseOverrides[editId] = payload;
+        showToast(`Requisição automática ${payload.code} atualizada!`);
+      } else if (editId && !isAuto) {
+        const idx = appState.purchaseItems.findIndex(c => c.id === editId);
+        if (idx !== -1) appState.purchaseItems[idx] = { ...appState.purchaseItems[idx], ...payload };
+        showToast(`Requisição ${payload.code} atualizada!`);
+      } else {
+        appState.purchaseItems.unshift({
+          id: 'REQ-' + Date.now(),
+          ...payload
+        });
+        showToast(`Nova requisição ${payload.code} adicionada!`);
+      }
+
+      saveState();
+      closeModal('modal-purchase');
+      renderCurrentView();
+    }
+
+    function removePurchaseItem(itemId) {
+      const allItems = getConsolidatedPurchaseList();
+      const target = allItems.find(i => i.id === itemId);
+      if (!target) return;
+
+      openConfirmModal(
+        `Remover Requisição (${target.code})?`,
+        `Deseja remover "${target.desc}" (${target.qty} un.) da lista de requisição de compras?`,
+        () => {
+          if (target.isAuto) {
+            if (!appState.dismissedAutoPurchaseIds.includes(itemId)) {
+              appState.dismissedAutoPurchaseIds.push(itemId);
+            }
+            delete appState.autoPurchaseOverrides[itemId];
+          } else {
+            appState.purchaseItems = appState.purchaseItems.filter(c => c.id !== itemId);
+          }
+          saveState();
+          renderCurrentView();
+          showToast(`Item ${target.code} removido da requisição.`, 'warning');
+        }
+      );
+    }
+
+    function restoreDismissedAutoPurchases() {
+      appState.dismissedAutoPurchaseIds = [];
+      appState.autoPurchaseOverrides = {};
+      saveState();
+      renderCurrentView();
+      showToast('Sugestões automáticas de baterias e peças restauradas!');
+    }
+
+    function updateCustomPurchaseQty(id, delta) {
+      const allItems = getConsolidatedPurchaseList();
+      const target = allItems.find(i => i.id === id);
+      if (!target) return;
+
+      const nextQty = Number(target.qty) + delta;
+      if (nextQty <= 0) {
+        removePurchaseItem(id);
+        return;
+      }
+
+      if (target.isAuto) {
+        appState.autoPurchaseOverrides[id] = {
+          ...(appState.autoPurchaseOverrides[id] || {}),
+          qty: nextQty
+        };
+      } else {
+        const idx = appState.purchaseItems.findIndex(c => c.id === id);
+        if (idx !== -1) appState.purchaseItems[idx].qty = nextQty;
+      }
+      saveState();
+      renderCurrentView();
+    }
+
+    function exportProcurementCSV() {
+      const list = getConsolidatedPurchaseList();
+      const headers = ['Codigo_DJI', 'Codigo_Interno', 'Descricao', 'Modelo_Frente', 'Quantidade', 'Prioridade', 'Status', 'Fornecedor', 'Justificativa'];
+      const rows = list.map(i => [
+        `"${String(i.code).replace(/"/g, '""')}"`,
+        `"${String(i.internalCode || '-').replace(/"/g, '""')}"`,
+        `"${String(i.desc).replace(/"/g, '""')}"`,
+        `"${String(i.model || '').replace(/"/g, '""')}"`,
+        i.qty,
+        `"${i.priority || 'Alta'}"`,
+        `"${i.status || 'Pendente'}"`,
+        `"${String(i.supplier || '').replace(/"/g, '""')}"`,
+        `"${String(i.reason || '').replace(/"/g, '""')}"`
+      ].join(';'));
+
+      const csvContent = '\uFEFF' + [headers.join(';'), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Requisicao_Compras_Agrovale_Drones_${getLocalISODate()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Planilha CSV de Requisição exportada com sucesso!');
+    }
+
+    function exportFullJSON() {
+      const dataStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Backup_Frota_Drones_Agrovale_${getLocalISODate()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Backup completo JSON exportado!');
+    }
+
+    // =========================================================================
+    // RENDERIZAÇÃO DAS TELAS
+    // =========================================================================
+    function renderCurrentView() {
+      const main = document.getElementById('main-content');
+      if (currentTab === 'dashboard') main.innerHTML = renderDashboard();
+      else if (currentTab === 'drones') main.innerHTML = renderDrones();
+      else if (currentTab === 'batteries') main.innerHTML = renderBatteries();
+      else if (currentTab === 'inventory') main.innerHTML = renderInventory();
+      else if (currentTab === 'maintenance') main.innerHTML = renderMaintenance();
+      else if (currentTab === 'preventive') main.innerHTML = renderPreventive();
+      else if (currentTab === 'procurement') main.innerHTML = renderProcurement();
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. DASHBOARD EXECUTIVO
+    // -------------------------------------------------------------------------
+    function renderDashboard() {
+      const m = getMetrics();
+      const opPercent = m.totalBats > 0 ? Math.round((m.healthyBatsCount / m.totalBats) * 100) : 0;
+      const critPercent = 100 - opPercent;
+
+      const chartBarsHtml = appState.batteries.map(b => {
+        const cls = classifyBattery(b);
+        const limit = Number(b.limit) || 1500;
+        const maxScale = limit * 1.35;
+        const heightPct = Math.min(100, Math.round((Number(b.cycles) / maxScale) * 100));
+        const limitLineBottom = Math.round((limit / maxScale) * 100);
+
+        return `
+          <div class="flex flex-col items-center flex-1 min-w-[44px] group">
+            <div class="text-[10px] font-mono font-bold mb-1 ${Number(b.cycles) > limit ? 'text-red-600' : 'text-slate-700'}">
+              ${b.cycles}
+            </div>
+            <div class="w-full max-w-[34px] h-40 bg-slate-100 rounded-t-lg relative flex items-end overflow-hidden border border-slate-200/80">
+              <div class="absolute w-full border-t-2 border-dashed border-red-500/80 z-10" style="bottom: ${limitLineBottom}%;" title="Limite Fabricante: ${limit} ciclos"></div>
+              <div class="w-full ${cls.barColor} transition-all duration-500 rounded-t-md" style="height: ${heightPct}%;"></div>
+            </div>
+            <div class="mt-1.5 text-center">
+              <span class="block text-[11px] font-mono font-bold text-slate-800">${escapeHtml(b.label)}</span>
+              <span class="block text-[9px] font-bold uppercase ${b.front === 'Frente 1' ? 'text-[#0F3D2E]' : 'text-sky-700'}">${b.front === 'Frente 1' ? 'F1' : b.front === 'Frente 2' ? 'F2' : 'EST'}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <!-- Banner Dinâmico de Diagnóstico Operacional -->
+        <div class="bg-gradient-to-r from-red-50 via-amber-50 to-white border-l-4 ${m.criticalBatsCount > 0 ? 'border-red-600' : 'border-emerald-600'} rounded-2xl p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="flex items-start gap-3.5">
+            <div class="w-10 h-10 rounded-xl ${m.criticalBatsCount > 0 ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'} flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold uppercase tracking-wider px-2 py-0.5 rounded ${m.criticalBatsCount > 0 ? 'bg-red-600 text-white' : 'bg-emerald-700 text-white'}">
+                  ${m.criticalBatsCount > 0 ? 'Alerta Operacional Ativo' : 'Frota Saudável'}
+                </span>
+                <span class="text-xs font-semibold text-slate-600">Monitoramento em Tempo Real • Agrovale</span>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-slate-900 mt-1">
+                ${m.criticalBatsCount} de ${m.totalBats} baterias ultrapassaram o limite de ciclos • Déficit atual de ${m.deficitTotal} unidades para meta de 20
+              </p>
+              <p class="text-xs text-slate-600 mt-0.5">
+                Ocorrências abertas: <strong>${m.openMaintenances.length} registro(s)</strong> • Itens abaixo do estoque mínimo: <strong>${m.lowStockParts.length} SKU(s)</strong>.
+              </p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button onclick="switchTab('batteries')" class="px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-800 hover:bg-slate-50 transition">
+              Gerenciar Baterias
+            </button>
+            <button onclick="switchTab('procurement')" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#D97706] hover:bg-amber-700 text-white shadow-sm transition">
+              Ver Requisição de Compras
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Cards de KPIs -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Frota de Drones</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#0F3D2E] border border-emerald-200">${m.opDrones}/${m.totalDrones} Operacionais</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold text-slate-900">${m.totalDrones}</span>
+              <span class="text-xs font-semibold text-slate-500">aeronaves cadastradas</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2 truncate">${escapeHtml(appState.drones.map(d => d.model.replace('DJI Agras ', '')).join(' • ') || 'Nenhum drone')}</p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-red-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Baterias Saudáveis</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-700">Déficit: -${m.deficitTotal} un.</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold text-red-600">${m.healthyBatsCount}</span>
+              <span class="text-sm font-semibold text-slate-500">/ ${TOTAL_TARGET_BATTERIES} meta ideal</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2">
+              Frente 1: <strong>${m.f1Healthy}/10</strong> • Frente 2: <strong>${m.f2Healthy}/10</strong>
+            </p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Ocorrências &amp; Manutenção</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">${m.openMaintenances.length} em aberto</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold text-[#D97706]">${appState.maintenances.length}</span>
+              <span class="text-xs font-semibold text-slate-500">registros totais</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2 truncate">Telemetria BMS, PDB e Preventivas</p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Almoxarifado DJI</span>
+              <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">${m.totalPartsUnits} un.</span>
+            </div>
+            <div class="mt-3 flex items-baseline gap-2">
+              <span class="text-3xl font-extrabold text-slate-900">${m.totalPartsSku}</span>
+              <span class="text-xs font-semibold text-slate-500">peças catalogadas</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2">
+              <span class="text-red-600 font-bold">${m.lowStockParts.length} itens</span> abaixo do mínimo
+            </p>
+          </div>
+        </div>
+
+        <!-- Resumo de Alertas de Manutenção Preventiva no Dashboard -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base font-bold text-slate-900">Alertas de Manutenção Preventiva da Frota</h2>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${m.overduePreventives.length > 0 ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">
+                  ${m.overduePreventives.length} Vencida(s) • ${m.upcomingPreventives.length} Próxima(s)
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Monitoramento automático por horas de voo, ciclos de bateria e prazos de inspeção/calibração</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openPreventiveModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                + Nova Preventiva
+              </button>
+              <button onclick="switchTab('preventive')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">
+                Abrir Central Preventiva →
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            ${(m.alertPreventives.length > 0 ? m.alertPreventives : m.prevEvaluated).slice(0, 3).map(p => `
+              <div class="rounded-xl border ${p.evalStatus.cardBorder} p-4 flex flex-col justify-between gap-3">
+                <div>
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-mono text-[11px] font-bold text-slate-500">${escapeHtml(p.id)} • ${escapeHtml(p.droneLabel)}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${p.evalStatus.badgeClass}">${escapeHtml(p.evalStatus.label)}</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-slate-900 mt-1.5">${escapeHtml(p.title)}</h3>
+                  <p class="text-xs text-slate-600 mt-1">${escapeHtml(p.evalStatus.detail)}</p>
+                </div>
+                <div class="flex items-center justify-between pt-2 border-t border-slate-200/60 text-xs">
+                  <span class="text-slate-500 font-medium">${escapeHtml(p.criteria)}</span>
+                  <button onclick="completePreventiveNow('${escapeHtml(p.id)}')" class="font-bold text-[#0F3D2E] hover:underline">
+                    Concluir Agora ✓
+                  </button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Gráficos Dinâmicos -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <h2 class="text-base font-bold text-slate-900">Ciclos por Bateria vs. Limite Fabricante (1.500 ciclos)</h2>
+                <p class="text-xs text-slate-500">Atualizado em tempo real conforme cadastro ou incremento de voos</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] font-semibold">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span> Segura</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span> Atenção</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-red-600"></span> &gt; Limite</span>
+              </div>
+            </div>
+            <div class="overflow-x-auto pb-2">
+              <div class="flex items-end justify-between gap-2 min-w-[540px] pt-4 px-2 border-b border-slate-200">
+                ${chartBarsHtml}
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Saúde das Baterias &amp; Meta 20</h2>
+              <p class="text-xs text-slate-500">Proporção de unidades dentro do limite operacional</p>
+            </div>
+            <div class="my-4 flex items-center justify-center relative">
+              <svg viewBox="0 0 36 36" class="w-44 h-44 -rotate-90">
+                <circle cx="18" cy="18" r="15.9155" fill="transparent" stroke="#fee2e2" stroke-width="3.8"></circle>
+                <circle cx="18" cy="18" r="15.9155" fill="transparent" stroke="#059669" stroke-width="3.8"
+                  stroke-dasharray="${opPercent} ${critPercent}" stroke-dashoffset="0" stroke-linecap="round"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span class="text-2xl font-extrabold text-slate-900">${m.healthyBatsCount}/${m.totalBats}</span>
+                <span class="text-[11px] font-semibold text-slate-500">Saudáveis (${opPercent}%)</span>
+              </div>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+                <span class="font-semibold text-emerald-950">Frente 1 (Meta 10)</span>
+                <span class="font-mono font-bold text-emerald-800">${m.f1Healthy} / 10 (Faltam ${m.deficitF1})</span>
+              </div>
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-sky-50 border border-sky-200">
+                <span class="font-semibold text-sky-950">Frente 2 (Meta 10)</span>
+                <span class="font-mono font-bold text-sky-800">${m.f2Healthy} / 10 (Faltam ${m.deficitF2})</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. FROTA DE DRONES (CRUD COMPLETO)
+    // -------------------------------------------------------------------------
+    function renderDrones() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Aeronaves Cadastradas (${appState.drones.length})</h2>
+            <p class="text-xs text-slate-500">Cadastre, edite ou remova drones agrícolas (T25P, T25, T20P, T50) e acompanhe horas e hectares pulverizados.</p>
+          </div>
+          <button onclick="openDroneModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm transition">
+            + Cadastrar Drone
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          ${appState.drones.length === 0 ? `
+            <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+              <p class="text-sm text-slate-500">Nenhuma aeronave cadastrada no momento.</p>
+              <button onclick="openDroneModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0F3D2E] text-white">+ Cadastrar Primeira Aeronave</button>
+            </div>
+          ` : appState.drones.map(d => {
+            const isAlert = d.status !== 'Operacional';
+            const badgeCls = d.status === 'Operacional'
+              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+              : d.status === 'Alerta Térmico/Telemetria'
+                ? 'bg-red-100 text-red-800 border-red-300'
+                : 'bg-amber-100 text-amber-800 border-amber-300';
+
+            return `
+              <div class="bg-white rounded-2xl border ${isAlert ? 'border-red-200' : 'border-slate-200'} p-6 shadow-sm flex flex-col justify-between gap-4">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="font-mono text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded">${escapeHtml(d.prefix)}</span>
+                      <h3 class="text-lg font-extrabold text-slate-900 mt-1.5">${escapeHtml(d.model)}</h3>
+                      <p class="text-xs font-mono text-slate-500">S/N: ${escapeHtml(d.serial)}</p>
+                    </div>
+                    <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${badgeCls}">${escapeHtml(d.status)}</span>
+                  </div>
+
+                  <div class="grid grid-cols-3 gap-2 my-4 p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-center">
+                    <div>
+                      <span class="text-[10px] uppercase font-bold text-slate-400 block">Horas Voo</span>
+                      <span class="font-mono font-bold text-sm text-slate-800">${Number(d.hours).toFixed(1)}h</span>
+                    </div>
+                    <div>
+                      <span class="text-[10px] uppercase font-bold text-slate-400 block">Área</span>
+                      <span class="font-mono font-bold text-sm text-slate-800">${Number(d.hectares).toLocaleString('pt-BR')} ha</span>
+                    </div>
+                    <div>
+                      <span class="text-[10px] uppercase font-bold text-slate-400 block">Frente</span>
+                      <span class="font-bold text-xs text-[#0F3D2E] block mt-0.5">${escapeHtml(d.front)}</span>
+                    </div>
+                  </div>
+
+                  <div class="text-xs space-y-1.5">
+                    <p><strong class="text-slate-700">Piloto:</strong> <span class="text-slate-600">${escapeHtml(d.pilot)}</span></p>
+                    <p class="text-slate-600 leading-relaxed">${escapeHtml(d.notes || 'Sem observações adicionais.')}</p>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <button onclick="openMaintenanceModal(null, '${escapeHtml(d.id)}')" class="text-xs font-bold text-[#0F3D2E] hover:underline">
+                    + Registrar Ocorrência
+                  </button>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="openDroneModal('${escapeHtml(d.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                      ✎ Editar
+                    </button>
+                    <button onclick="deleteDrone('${escapeHtml(d.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 transition">
+                      🗑 Apagar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. BATERIAS & RODÍZIO TÉRMICO (CRUD COMPLETO + CONTADOR +1 CICLO)
+    // -------------------------------------------------------------------------
+    function renderBatteries() {
+      const m = getMetrics();
+      const filtered = appState.batteries.filter(b => {
+        if (batteryFilter === 'all') return true;
+        if (batteryFilter === 'f1') return b.front === 'Frente 1';
+        if (batteryFilter === 'f2') return b.front === 'Frente 2';
+        if (batteryFilter === 'critical') return classifyBattery(b).code === 'critical';
+        if (batteryFilter === 'healthy') return classifyBattery(b).code !== 'critical';
+        return true;
+      });
+
+      const renderBatCard = (b) => {
+        const cls = classifyBattery(b);
+        const limit = Number(b.limit) || 1500;
+        const diff = Number(b.cycles) - limit;
+
+        return `
+          <div class="rounded-xl border ${cls.code === 'critical' ? 'border-red-300 bg-red-50/30' : 'border-slate-200 bg-white'} p-4 flex flex-col justify-between gap-3 shadow-sm">
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-sm font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-900 text-white">${escapeHtml(b.label)}</span>
+                  <span class="text-xs font-bold text-slate-600">${escapeHtml(b.front)}</span>
+                </div>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full border ${cls.badgeClass}">${escapeHtml(cls.label)}</span>
+              </div>
+
+              <div class="mt-3 flex items-baseline justify-between">
+                <div>
+                  <span class="text-2xl font-mono font-extrabold ${cls.code === 'critical' ? 'text-red-600' : 'text-slate-900'}">${b.cycles}</span>
+                  <span class="text-xs text-slate-500 font-medium">/ ${limit} ciclos</span>
+                </div>
+                <span class="text-xs font-mono font-bold ${diff > 0 ? 'text-red-600' : 'text-emerald-700'}">
+                  ${diff > 0 ? `+${diff} acima` : `${Math.abs(diff)} restantes`}
+                </span>
+              </div>
+
+              <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-2">
+                <div class="h-full ${cls.barColor} transition-all duration-300" style="width: ${cls.pct}%;"></div>
+              </div>
+
+              <div class="mt-2.5 flex items-center justify-between text-[11px]">
+                <span class="font-mono text-slate-500">${escapeHtml(b.serial || 'S/N N/I')}</span>
+                <button onclick="cycleThermalStage('${escapeHtml(b.id)}')" class="font-bold px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 transition" title="Clique para alternar estágio térmico">
+                  🌡 ${escapeHtml(b.stage)}
+                </button>
+              </div>
+              ${b.notes ? `<p class="text-[11px] text-slate-600 mt-2 leading-snug">${escapeHtml(b.notes)}</p>` : ''}
+            </div>
+
+            <div class="pt-2.5 border-t border-slate-200/70 flex items-center justify-between gap-1.5">
+              <button onclick="incrementBatteryCycle('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition" title="Registrar +1 ciclo completo">
+                +1 Ciclo
+              </button>
+              <div class="flex items-center gap-1">
+                <button onclick="openBatteryModal('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                  ✎ Editar
+                </button>
+                <button onclick="deleteBattery('${escapeHtml(b.id)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 transition">
+                  🗑
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+
+      return `
+        <!-- Resumo de Capacidade & Protocolo Térmico -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Controle de Ciclos (Limite 1.500) &amp; Meta de 20 Baterias</h2>
+              <p class="text-xs text-slate-600 mt-0.5">
+                Procedimento térmico: <strong>1 em operação → 1 carregando → 1 fria aguardando voo</strong> (evita superaquecimento no conector e placa PDB).
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openBatteryModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm transition">
+                + Cadastrar Bateria
+              </button>
+              <button onclick="switchTab('procurement')" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#D97706] hover:bg-amber-700 text-white shadow-sm transition">
+                Comprar ${m.deficitTotal} Baterias em Falta
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-emerald-950">Frente 1</span>
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-emerald-200/80 text-emerald-950">${m.f1All.length} cadastradas</span>
+              </div>
+              <p class="text-xl font-extrabold text-emerald-900 mt-2">${m.f1Healthy} saudáveis <span class="text-xs font-semibold text-emerald-700">(Meta: 10)</span></p>
+              <p class="text-xs text-red-700 font-semibold mt-0.5">Déficit para rodízio pleno: ${m.deficitF1} unidades</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-sky-950">Frente 2</span>
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-sky-200/80 text-sky-950">${m.f2All.length} cadastradas</span>
+              </div>
+              <p class="text-xl font-extrabold text-sky-900 mt-2">${m.f2Healthy} saudáveis <span class="text-xs font-semibold text-sky-700">(Meta: 10)</span></p>
+              <p class="text-xs text-red-700 font-semibold mt-0.5">Déficit para rodízio pleno: ${m.deficitF2} unidades</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-amber-950">Total da Frota</span>
+                <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-950">Meta: ${TOTAL_TARGET_BATTERIES}</span>
+              </div>
+              <p class="text-xl font-extrabold text-slate-900 mt-2">${m.healthyBatsCount} operacionais <span class="text-xs font-semibold text-red-600">(${m.criticalBatsCount} críticas)</span></p>
+              <p class="text-xs font-bold text-[#D97706] mt-0.5">Requisição sugerida: ${m.deficitTotal} novas baterias</p>
+            </div>
+          </div>
+
+          <!-- Filtros -->
+          <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            ${[
+              { id: 'all', label: `Todas (${appState.batteries.length})` },
+              { id: 'f1', label: `Frente 1 (${m.f1All.length})` },
+              { id: 'f2', label: `Frente 2 (${m.f2All.length})` },
+              { id: 'critical', label: `Críticas > 1500 (${m.criticalBatsCount})` },
+              { id: 'healthy', label: `Operacionais (${m.healthyBatsCount})` }
+            ].map(f => `
+              <button onclick="batteryFilter='${f.id}'; renderCurrentView();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${batteryFilter === f.id ? 'bg-[#0F3D2E] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${f.label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Grid de Baterias -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+          ${filtered.length === 0 ? `
+            <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+              Nenhuma bateria encontrada neste filtro.
+            </div>
+          ` : filtered.map(renderBatCard).join('')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. ALMOXARIFADO & PEÇAS (CRUD COMPLETO + FILTROS SEM PERDER FOCO)
+    // -------------------------------------------------------------------------
+    function getFilteredParts() {
+      const q = inventorySearch.trim().toLowerCase();
+      return appState.parts.filter(p => {
+        const matchSearch = !q ||
+          p.djiCode.toLowerCase().includes(q) ||
+          (p.internalCode && p.internalCode.toLowerCase().includes(q)) ||
+          p.desc.toLowerCase().includes(q) ||
+          p.model.toLowerCase().includes(q);
+        const matchModel = inventoryModelFilter === 'Todos' || p.model === inventoryModelFilter || p.model.includes(inventoryModelFilter);
+        const matchScenario = inventoryScenarioFilter === 'Todos' || p.scenario === inventoryScenarioFilter;
+        return matchSearch && matchModel && matchScenario;
+      });
+    }
+
+    function renderInventoryRows(filtered) {
+      if (filtered.length === 0) {
+        return `<tr><td colspan="5" class="py-10 text-center text-slate-500">Nenhuma peça encontrada com os filtros atuais.</td></tr>`;
+      }
+      return filtered.map(p => {
+        const low = Number(p.qty) < Number(p.minQty);
+        return `
+          <tr class="hover:bg-slate-50/80 transition ${low ? 'bg-red-50/30' : ''}">
+            <td class="py-3.5 px-4 font-mono whitespace-nowrap">
+              <span class="font-bold text-slate-900 block text-xs">${escapeHtml(p.djiCode)}</span>
+              <span class="text-[11px] text-slate-500">Int: ${escapeHtml(p.internalCode || '-')}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <p class="font-semibold text-slate-900">${escapeHtml(p.desc)}</p>
+              <span class="text-[11px] text-slate-500">${escapeHtml(p.category || 'Geral')}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800">${escapeHtml(p.model)}</span>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded ml-1 ${p.scenario === 'PRIORIDADE' ? 'bg-amber-100 text-amber-900' : 'bg-emerald-50 text-emerald-800'}">${escapeHtml(p.scenario)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="adjustPartStock('${escapeHtml(p.id)}', -1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-red-100 hover:text-red-700 font-bold text-xs">-</button>
+                <span class="font-mono font-extrabold px-2 py-0.5 rounded ${low ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-800'}">${p.qty}</span>
+                <button onclick="adjustPartStock('${escapeHtml(p.id)}', 1)" class="w-6 h-6 rounded-md bg-slate-100 hover:bg-emerald-100 hover:text-emerald-700 font-bold text-xs">+</button>
+                <span class="text-[11px] font-mono text-slate-400">/ mín ${p.minQty}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="addCustomPartToPurchase('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200" title="Adicionar à Requisição de Compras">+ Compra</button>
+                <button onclick="openPartModal('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700">✎</button>
+                <button onclick="deletePart('${escapeHtml(p.id)}')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200">🗑</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function updateInventoryTable() {
+      const filtered = getFilteredParts();
+      const tbody = document.getElementById('inventory-tbody');
+      const countEl = document.getElementById('inventory-count');
+      if (tbody) tbody.innerHTML = renderInventoryRows(filtered);
+      if (countEl) countEl.textContent = `Catálogo de Peças & Suprimentos (${filtered.length} exibidos de ${appState.parts.length})`;
+    }
+
+    function renderInventory() {
+      const models = ['Todos', 'T25P', 'T25', 'T25P / T25', 'T20P', 'RC Pro Plus'];
+      const scenarios = ['Todos', 'PRIORIDADE', 'USO DIRETO', 'RESERVA'];
+      const filtered = getFilteredParts();
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 id="inventory-count" class="text-base font-bold text-slate-900">Catálogo de Peças &amp; Suprimentos (${filtered.length} exibidos de ${appState.parts.length})</h2>
+              <p class="text-xs text-slate-500">Busque por código DJI, código interno Agrovale ou descrição. Insira, edite, ajuste saldos ou apague peças.</p>
+            </div>
+            <button onclick="openPartModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm transition">
+              + Cadastrar Peça
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input type="text" value="${escapeHtml(inventorySearch)}" oninput="inventorySearch=this.value; updateInventoryTable();" placeholder="Buscar código DJI, código interno ou peça..." class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            <select onchange="inventoryModelFilter=this.value; updateInventoryTable();" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              ${models.map(m => `<option value="${m}" ${inventoryModelFilter === m ? 'selected' : ''}>Modelo: ${m}</option>`).join('')}
+            </select>
+            <select onchange="inventoryScenarioFilter=this.value; updateInventoryTable();" class="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+              ${scenarios.map(s => `<option value="${s}" ${inventoryScenarioFilter === s ? 'selected' : ''}>Cenário: ${s}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3.5 px-4">Cód. DJI / Interno</th>
+                  <th class="py-3.5 px-4">Descrição</th>
+                  <th class="py-3.5 px-4">Modelo / Cenário</th>
+                  <th class="py-3.5 px-4 text-center">Saldo / Mín.</th>
+                  <th class="py-3.5 px-4 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                ${renderInventoryRows(filtered)}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. MANUTENÇÕES & OCORRÊNCIAS DE TELEMETRIA (CRUD COMPLETO)
+    // -------------------------------------------------------------------------
+    function renderMaintenance() {
+      const statuses = ['Todos', 'Aberto', 'Em Análise', 'Resolvido'];
+      const filtered = appState.maintenances.filter(m => maintStatusFilter === 'Todos' || m.status === maintStatusFilter);
+
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            ${statuses.map(st => `
+              <button onclick="maintStatusFilter='${st}'; renderCurrentView();" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition ${maintStatusFilter === st ? 'bg-[#0F3D2E] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${st}</button>
+            `).join('')}
+          </div>
+          <button onclick="openMaintenanceModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm transition">
+            + Nova Ocorrência / Manutenção
+          </button>
+        </div>
+
+        <div class="space-y-4">
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-500">
+              Nenhum registro de manutenção ou telemetria neste status.
+            </div>
+          ` : filtered.map(m => {
+            const stBadge = m.status === 'Resolvido'
+              ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+              : m.status === 'Em Análise'
+                ? 'bg-amber-100 text-amber-800 border-amber-300'
+                : 'bg-red-100 text-red-800 border-red-300';
+
+            return `
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-mono text-xs font-bold text-slate-500">${escapeHtml(m.id)}</span>
+                      <span class="text-xs font-semibold text-slate-500">• ${escapeHtml(m.date)}</span>
+                      <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-800">${escapeHtml(m.droneLabel)}</span>
+                      <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(m.type)}</span>
+                      <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${stBadge}">${escapeHtml(m.status)}</span>
+                    </div>
+                    <h3 class="text-sm sm:text-base font-bold text-slate-900 mt-2">${escapeHtml(m.message)}</h3>
+                  </div>
+
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="toggleMaintenanceStatus('${escapeHtml(m.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 transition">
+                      ↻ Alternar Status
+                    </button>
+                    <button onclick="openMaintenanceModal('${escapeHtml(m.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                      ✎ Editar
+                    </button>
+                    <button onclick="deleteMaintenance('${escapeHtml(m.id)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 transition">
+                      🗑 Apagar
+                    </button>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs text-slate-700">
+                  <strong>Ação / Resolução:</strong> ${escapeHtml(m.action)}
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                  <span><strong>Bateria:</strong> ${escapeHtml(m.batteryLabel || 'Nenhuma')}</span>
+                  <span><strong>Peça:</strong> <span class="font-mono text-slate-700">${escapeHtml(m.partLabel || 'Nenhuma')}</span></span>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 5B. MANUTENÇÃO PREVENTIVA DA FROTA DE DRONES
+    // -------------------------------------------------------------------------
+    function renderPreventive() {
+      const m = getMetrics();
+      const statuses = ['Todos', 'Vencida / Crítica', 'Próxima do Vencimento', 'Em Dia'];
+      const models = ['Todos', 'T25P', 'T25', 'T20P'];
+      const fronts = ['Todos', 'Frente 1', 'Frente 2', 'Reserva / Oficina'];
+
+      const filtered = m.prevEvaluated.filter(p => {
+        const matchSt = prevStatusFilter === 'Todos' || p.evalStatus.label === prevStatusFilter;
+        const matchMod = prevModelFilter === 'Todos' || (p.model && p.model.includes(prevModelFilter));
+        const matchFront = prevFrontFilter === 'Todos' || p.front === prevFrontFilter;
+        return matchSt && matchMod && matchFront;
+      });
+
+      return `
+        <!-- Resumo de Alertas Preventivos -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="bg-white rounded-2xl border border-red-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase text-red-700">Vencidas / Críticas</span>
+              <p class="text-2xl font-extrabold text-red-600 mt-1">${m.overduePreventives.length}</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200">Ação Imediata</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase text-amber-800">Próximas do Vencimento</span>
+              <p class="text-2xl font-extrabold text-[#D97706] mt-1">${m.upcomingPreventives.length}</p>
+            </div>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">Programar</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold uppercase text-emerald-800">Planos Cadastrados</span>
+              <p class="text-2xl font-extrabold text-[#0F3D2E] mt-1">${m.prevEvaluated.length}</p>
+            </div>
+            <button onclick="openPreventiveModal()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">
+              + Novo Plano
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtros por Status, Modelo e Frente -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold uppercase text-slate-400 mr-1">Alerta:</span>
+              ${statuses.map(st => `
+                <button onclick="prevStatusFilter='${st}'; renderCurrentView();" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${prevStatusFilter === st ? 'bg-[#0F3D2E] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${st}</button>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-bold uppercase text-slate-400 mr-1">Modelo:</span>
+              ${models.map(mod => `
+                <button onclick="prevModelFilter='${mod}'; renderCurrentView();" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${prevModelFilter === mod ? 'bg-[#1E293B] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">${mod}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+            <span class="text-[11px] font-bold uppercase text-slate-400 mr-1">Frente:</span>
+            ${fronts.map(fr => `
+              <button onclick="prevFrontFilter='${fr}'; renderCurrentView();" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${prevFrontFilter === fr ? 'bg-emerald-700 text-white' : 'bg-emerald-50 text-emerald-900 hover:bg-emerald-100'}">${fr}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Lista de Planos Preventivos -->
+        <div class="space-y-4">
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+              <p class="text-sm text-slate-500">Nenhum plano preventivo encontrado para os filtros selecionados.</p>
+              <button onclick="openPreventiveModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0F3D2E] text-white">+ Cadastrar Plano Preventivo</button>
+            </div>
+          ` : filtered.map(p => `
+            <div class="rounded-2xl border ${p.evalStatus.cardBorder} p-5 shadow-sm space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-3">
+                <div class="space-y-1 max-w-3xl">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-xs font-bold text-slate-500">${escapeHtml(p.id)}</span>
+                    <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full border ${p.evalStatus.badgeClass}">${escapeHtml(p.evalStatus.label)}</span>
+                    <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-800">${escapeHtml(p.droneLabel)}</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">${escapeHtml(p.front)}</span>
+                    <span class="text-xs font-mono text-slate-500">Critério: ${escapeHtml(p.criteria)} (a cada ${p.interval})</span>
+                  </div>
+                  <h3 class="text-base font-extrabold text-slate-900 pt-1">${escapeHtml(p.title)}</h3>
+                  <p class="text-xs font-semibold text-slate-700">${escapeHtml(p.evalStatus.detail)}</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button onclick="completePreventiveNow('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm transition">
+                    ✓ Concluir Agora
+                  </button>
+                  <button onclick="generatePurchaseFromPreventive('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-[#D97706] text-amber-900 hover:text-white border border-amber-300 transition">
+                    + Gerar Compra
+                  </button>
+                  <button onclick="openPreventiveModal('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                    ✎ Editar
+                  </button>
+                  <button onclick="deletePreventive('${escapeHtml(p.id)}')" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 transition">
+                    🗑 Apagar
+                  </button>
+                </div>
+              </div>
+
+              ${p.checklist ? `
+                <div class="p-3 rounded-xl bg-white/85 border border-slate-200/80 text-xs text-slate-700">
+                  <strong>Checklist Técnico:</strong> ${escapeHtml(p.checklist)}
+                </div>
+              ` : ''}
+
+              <div class="pt-2 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                <span><strong>Responsável:</strong> ${escapeHtml(p.owner)} • <strong>Última Execução:</strong> ${escapeHtml(p.lastExecution || 'Não registrada')}</span>
+                <span><strong>Peça/Insumo:</strong> <span class="font-mono text-slate-700">${escapeHtml(p.partLabel)}</span></span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. REQUISIÇÃO DE COMPRAS AUTOMÁTICA, EDIÇÃO, REMOÇÃO & EXPORTAÇÃO
+    // -------------------------------------------------------------------------
+    function renderProcurement() {
+      const list = getConsolidatedPurchaseList();
+      const totalUnits = list.reduce((acc, i) => acc + Number(i.qty), 0);
+      const hasDismissedAuto = (appState.dismissedAutoPurchaseIds || []).length > 0 || Object.keys(appState.autoPurchaseOverrides || {}).length > 0;
+
+      return `
+        <div class="print-full space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded bg-[#0F3D2E] text-white">Suprimentos Agrovale</span>
+                <span class="text-xs font-mono text-slate-400">Gerado em ${new Date().toLocaleDateString('pt-BR')}</span>
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 border border-emerald-200">
+                  ${list.length} itens • ${totalUnits} unidades solicitadas
+                </span>
+              </div>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-1.5">Requisição Consolidada de Baterias &amp; Peças DJI Agras</h2>
+              <p class="text-xs text-slate-600 mt-0.5">Crie novas requisições, edite qualquer item existente ou remova requisições com recálculo automático dos totais.</p>
+            </div>
+
+            <div class="no-print flex flex-wrap items-center gap-2">
+              <button onclick="openPurchaseModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#D97706] hover:bg-amber-700 text-white shadow-sm transition">
+                + Nova Requisição
+              </button>
+              ${hasDismissedAuto ? `
+                <button onclick="restoreDismissedAutoPurchases()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition">
+                  ↻ Restaurar Sugestões Auto
+                </button>
+              ` : ''}
+              <button onclick="exportProcurementCSV()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-emerald-50 hover:bg-emerald-100 text-[#0F3D2E] border border-emerald-200 transition">
+                ⬇ Exportar CSV
+              </button>
+              <button onclick="exportFullJSON()" class="px-3.5 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                ⬇ Backup JSON
+              </button>
+              <button onclick="window.print()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm transition">
+                🖨 Imprimir / PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="px-6 py-4 bg-[#1E293B] text-white flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-bold text-sm">Itens para Cotação (${list.length} linhas • ${totalUnits} unidades totais)</h3>
+              <button onclick="switchTab('inventory')" class="no-print text-xs font-semibold text-emerald-300 hover:underline">+ Incluir peças extras do catálogo</button>
+            </div>
+
+            <div class="divide-y divide-slate-200">
+              ${list.length === 0 ? `
+                <div class="p-10 text-center space-y-3">
+                  <p class="text-sm text-slate-500">Nenhuma requisição ativa no momento. Você pode criar uma nova requisição ou restaurar as sugestões automáticas.</p>
+                  <button onclick="openPurchaseModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#0F3D2E] text-white">+ Criar Requisição Manual</button>
+                </div>
+              ` : list.map(item => {
+                const prioBadge = item.priority === 'Urgente'
+                  ? 'bg-red-600 text-white'
+                  : item.priority === 'Normal'
+                    ? 'bg-slate-600 text-white'
+                    : 'bg-[#D97706] text-white';
+
+                return `
+                  <div class="p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="space-y-1 max-w-3xl">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-800">${escapeHtml(item.code)}</span>
+                        ${item.internalCode && item.internalCode !== '-' ? `<span class="font-mono text-xs text-slate-500">Cód. Int: ${escapeHtml(item.internalCode)}</span>` : ''}
+                        <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded ${prioBadge}">${escapeHtml(item.priority || 'Alta')}</span>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${item.isAuto ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900'}">
+                          ${item.isAuto ? 'Sugestão Automática' : 'Requisição Manual'}
+                        </span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${escapeHtml(item.status || 'Pendente')}</span>
+                        ${item.model ? `<span class="text-xs text-slate-500">• ${escapeHtml(item.model)}</span>` : ''}
+                      </div>
+                      <p class="text-sm font-bold text-slate-900">${escapeHtml(item.desc)}</p>
+                      <p class="text-xs text-slate-600">${escapeHtml(item.reason)}</p>
+                      ${item.supplier ? `<p class="text-[11px] text-slate-500"><strong>Fornecedor:</strong> ${escapeHtml(item.supplier)}</p>` : ''}
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-end gap-2.5 shrink-0">
+                      <div class="no-print flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="updateCustomPurchaseQty('${escapeHtml(item.id)}', -1)" class="w-7 h-7 rounded-lg bg-white font-bold text-slate-700 hover:bg-red-50 hover:text-red-700" title="Diminuir quantidade">-</button>
+                        <span class="font-mono font-bold text-xs w-8 text-center">${item.qty}</span>
+                        <button onclick="updateCustomPurchaseQty('${escapeHtml(item.id)}', 1)" class="w-7 h-7 rounded-lg bg-white font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700" title="Aumentar quantidade">+</button>
+                      </div>
+
+                      <div class="text-right min-w-[78px]">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Qtd. Compra</span>
+                        <span class="font-mono font-extrabold text-base text-[#0F3D2E]">${item.qty} un.</span>
+                      </div>
+
+                      <button onclick="openPurchaseModal('${escapeHtml(item.id)}')" class="no-print px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">
+                        ✎ Editar
+                      </button>
+                      <button onclick="removePurchaseItem('${escapeHtml(item.id)}')" class="no-print px-3 py-2 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-600 text-red-700 hover:text-white border border-red-200 transition">
+                        🗑 Remover
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Inicialização da aplicação
+    window.addEventListener('DOMContentLoaded', () => {
+      updateAllBadges();
+      renderCurrentView();
+    });
+  </script>
+</body>
+</html>
