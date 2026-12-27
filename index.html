@@ -2337,9 +2337,14 @@
 
     function closeModal(id) {
       const el = document.getElementById(id);
+      if (!el) return;
       el.classList.add('hidden');
       el.classList.remove('flex');
-      const anyOpen = Array.from(document.querySelectorAll('[id^="modal-"]'))
+      // Só os recipientes dos modais contam (fixed + flex quando abertos).
+      // Os títulos internos (id="modal-drone-title" etc.) também casam com
+      // [id^="modal-"] e nunca têm 'hidden': contá-los fazia anyOpen ser
+      // sempre true e a rolagem da página nunca era liberada após editar.
+      const anyOpen = Array.from(document.querySelectorAll('[id^="modal-"].fixed'))
         .some(m => !m.classList.contains('hidden'));
       if (!anyOpen) document.body.style.overflow = '';
     }
