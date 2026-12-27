@@ -20,7 +20,7 @@ para o link mostrar o mesmo sistema. Última sincronização: 26/12/2026.
   o número → manutenção investiga e faz o laudo; fotos da ocorrência
   organizadas no laudo; laudo A4 para salvar/imprimir em PDF; envio por
   WhatsApp), Manutenções & Alertas, Preventiva, Compras e Relatórios e
-  alertas (CSV + WhatsApp por área, backup, limpar dados). Tem ainda
+  alertas (CSV + WhatsApp por área, backup, restaurar dados de um menu por vez ou de todos, limpar dados). Tem ainda
   tela de apresentação com créditos ao abrir e após o login, login com
   conta local do aparelho e botão Sair da conta, gerenciar frentes
   (criar, renomear e remover, com meta de 10 baterias saudáveis por

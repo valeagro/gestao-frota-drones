@@ -1879,15 +1879,113 @@
       showToast('Foto própria removida; voltou a foto do modelo.');
     }
 
+    // Restaurar um menu por vez: só aquele menu volta ao original, os
+    // outros ficam como estão (mesma regra do sistema principal).
+    // Ocorrências, componentes e compras manuais nasceram vazios.
+    function restoreAreasInfo() {
+      const occPhotos = (appState.occurrences || []).reduce((acc, o) => acc + (o.photos || []).length, 0);
+      return [
+        { id: 'drones', label: 'Frota de Drones', short: 'a frota', original: 4,
+          currentLabel: appState.drones.length + ' drone(s) + ' + (appState.components || []).length + ' componente(s)',
+          detail: 'Volta a frota real 10023/10024 (T25) e 10025/10026 (T25P), com série, frente, piloto e horas a confirmar. Apaga junto os componentes instalados e o histórico, que vivem neste menu.' },
+        { id: 'components', label: 'Componentes instalados', short: 'os componentes', original: 0,
+          currentLabel: (appState.components || []).length + ' componente(s)',
+          detail: 'O original é vazio: apaga os componentes instalados e o histórico de trocas, sem mexer nos drones.' },
+        { id: 'batteries', label: 'Baterias & Rodízio', short: 'as baterias', original: 12,
+          currentLabel: appState.batteries.length + ' bateria(s)',
+          detail: 'Voltam as 12 baterias originais (Frente 1 e Frente 2, com os ciclos do relatório). Se a Frente 1 ou 2 tiver sido removida, ela volta para a lista; frentes criadas por você ficam.' },
+        { id: 'parts', label: 'Almoxarifado & Peças', short: 'as peças', original: 48,
+          currentLabel: appState.parts.length + ' peça(s)',
+          detail: 'Volta o catálogo original de 48 peças DJI, com saldo e estoque mínimo originais.' },
+        { id: 'occurrences', label: 'Ocorrências', short: 'as ocorrências', original: 0,
+          currentLabel: (appState.occurrences || []).length + ' ocorrência(s) e ' + occPhotos + ' foto(s)',
+          detail: 'O original é vazio: apaga as ocorrências, os laudos, as peças danificadas registradas e as fotos anexadas.' },
+        { id: 'maintenance', label: 'Manutenções & Alertas', short: 'as manutenções', original: 2,
+          currentLabel: appState.maintenances.length + ' manutenção(ões)',
+          detail: 'Voltam as 2 manutenções/alertas originais de telemetria.' },
+        { id: 'preventive', label: 'Preventiva', short: 'a preventiva', original: 4,
+          currentLabel: (appState.preventives || []).length + ' plano(s)',
+          detail: 'Voltam os 4 planos preventivos originais. Se a Frente 1 ou 2 tiver sido removida, ela volta para a lista; frentes criadas por você ficam.' },
+        { id: 'procurement', label: 'Compras', short: 'as compras', original: 0,
+          currentLabel: (appState.purchaseItems || []).length + ' requisição(ões) manual(is)',
+          detail: 'O original não tem requisição manual: apaga as manuais e restaura as sugestões automáticas (baterias e peças abaixo do mínimo voltam a ser sugeridas).' },
+        { id: 'alerts', label: 'Alertas (e-mails)', short: 'os alertas', original: 0,
+          currentLabel: appState.alertRecipients ? 'e-mails de alerta salvos' : 'nenhum e-mail de alerta salvo',
+          detail: 'Apaga os e-mails de alerta salvos neste aparelho. Os alertas detectados são calculados dos dados dos outros menus e não mudam.' },
+      ];
+    }
+    function ensureBaseFronts() {
+      const fronts = frontsList();
+      ['Frente 1', 'Frente 2'].forEach(f => {
+        if (!fronts.some(x => x.toLowerCase() === f.toLowerCase())) fronts.push(f);
+      });
+    }
+    function confirmRestoreArea(areaId) {
+      const area = restoreAreasInfo().find(a => a.id === areaId);
+      if (!area) return;
+      openConfirmModal(
+        'Restaurar ' + area.label + '?',
+        'Isso apaga o que está hoje em ' + area.label + ' (' + area.currentLabel + ')'
+          + (area.original > 0
+            ? ' e volta aos ' + area.original + ' registro(s) originais.'
+            : ' e volta ao original vazio.')
+          + ' Os outros menus, a conta e o visual não são mexidos. Não dá para desfazer — baixa o backup antes se precisar. '
+          + area.detail,
+        () => {
+          const defaults = getDefaultState();
+          if (areaId === 'drones') {
+            appState.drones = defaults.drones;
+            appState.components = [];
+            appState.componentEvents = [];
+          } else if (areaId === 'components') {
+            appState.components = [];
+            appState.componentEvents = [];
+          } else if (areaId === 'batteries') {
+            appState.batteries = defaults.batteries;
+            ensureBaseFronts();
+          } else if (areaId === 'parts') {
+            appState.parts = defaults.parts;
+          } else if (areaId === 'occurrences') {
+            appState.occurrences = [];
+          } else if (areaId === 'maintenance') {
+            appState.maintenances = defaults.maintenances;
+          } else if (areaId === 'preventive') {
+            appState.preventives = defaults.preventives;
+            ensureBaseFronts();
+          } else if (areaId === 'procurement') {
+            appState.purchaseItems = [];
+            appState.dismissedAutoPurchaseIds = [];
+            appState.autoPurchaseOverrides = {};
+          } else if (areaId === 'alerts') {
+            appState.alertRecipients = '';
+          }
+          saveState();
+          renderCurrentView();
+          showToast(area.label + ': dados originais restaurados. Os outros menus não foram mexidos.');
+        }
+      );
+    }
+    function restoreAreasHtml() {
+      return restoreAreasInfo().map(a => `
+            <article class="rounded-2xl bg-slate-50 border border-slate-200 p-4 flex flex-col">
+              <h4 class="text-sm font-bold text-slate-900">${escapeHtml(a.label)}</h4>
+              <p class="text-xs font-semibold text-slate-500 mt-1">Agora: ${escapeHtml(a.currentLabel)} • Original: ${a.original === 0 ? 'vazio' : a.original + ' registro(s)'}</p>
+              <p class="text-xs text-slate-600 leading-relaxed mt-1.5 flex-1">${escapeHtml(a.detail)}</p>
+              <div class="mt-3">
+                <button type="button" onclick="confirmRestoreArea('${a.id}')" aria-label="Restaurar dados originais de ${escapeHtml(a.label)}" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 transition">Restaurar ${escapeHtml(a.short)}…</button>
+              </div>
+            </article>`).join('');
+    }
+
     function confirmResetDefaults() {
       openConfirmModal(
-        'Restaurar Dados Originais dos Relatórios?',
+        'Restaurar todos os menus?',
         'Isso substituirá todas as alterações manuais e restaurará a frota real (10023, 10024, 10025 e 10026), as 12 baterias do relatório de ciclos, o catálogo completo de peças e os planos preventivos originais. Ocorrências, fotos e componentes cadastrados serão apagados.',
         () => {
           appState = getDefaultState();
           saveState();
           renderCurrentView();
-          showToast('Dados originais da Agrovale restaurados com sucesso!');
+          showToast('Dados originais de todos os menus restaurados!');
         }
       );
     }
@@ -5965,9 +6063,13 @@
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <h2 class="text-base font-bold text-slate-900">Dados deste navegador</h2>
           <p class="text-sm text-slate-600 leading-relaxed">Esta versão salva no próprio aparelho e <strong>não sincroniza</strong> com o banco do sistema principal, que segue oficial até a migração para o Supabase ser feita e testada. Baixa o backup antes de limpar ou trocar de aparelho.</p>
+          <h3 class="text-sm font-bold text-slate-900">Restaurar um menu por vez</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">Só o menu escolhido volta aos dados originais; os outros ficam como estão. Não dá para desfazer — baixa o backup antes.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">${restoreAreasHtml()}</div>
+          <h3 class="text-sm font-bold text-slate-900 pt-2">Todos os menus de uma vez</h3>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="downloadBackupJson()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">Baixar backup JSON</button>
-            <button type="button" onclick="confirmResetDefaults()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Restaurar dados originais</button>
+            <button type="button" onclick="confirmResetDefaults()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Restaurar todos os menus</button>
             <button type="button" onclick="openClearModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition">Limpar dados e começar do zero</button>
           </div>
           <p class="text-xs text-slate-500">Versão do repositório: ${escapeHtml(PARITY_VERSION)}. Toda mudança do sistema principal entra também aqui, para o link mostrar o mesmo sistema.</p>
