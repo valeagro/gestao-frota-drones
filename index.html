@@ -176,6 +176,40 @@
     }
     html[data-mode="dark"] ::-webkit-scrollbar-track { background:#1B2740; }
     html[data-mode="dark"] ::-webkit-scrollbar-thumb { background:#26334D; }
+    /* Variantes com opacidade e tons que faltavam no remapeamento: sem
+       isto o fundo ficava claro no dark e o texto ja clareado sumia
+       (cards das frentes, Total da Frota e baterias criticas, 27/12/2026). */
+    html[data-mode="dark"] .bg-emerald-50\/70 { background-color:rgba(5,150,105,.18) !important; }
+    html[data-mode="dark"] .bg-emerald-200\/80 { background-color:rgba(5,150,105,.32) !important; }
+    html[data-mode="dark"] .bg-amber-50\/20, html[data-mode="dark"] .bg-amber-50\/50,
+    html[data-mode="dark"] .bg-amber-50\/80 { background-color:rgba(217,119,6,.16) !important; }
+    html[data-mode="dark"] .bg-amber-200 { background-color:rgba(217,119,6,.34) !important; }
+    html[data-mode="dark"] .bg-red-50\/25, html[data-mode="dark"] .bg-red-50\/30,
+    html[data-mode="dark"] .bg-red-50\/40, html[data-mode="dark"] .bg-red-50\/50 { background-color:rgba(220,38,38,.16) !important; }
+    html[data-mode="dark"] .bg-sky-50 { background-color:rgba(2,132,199,.18) !important; }
+    html[data-mode="dark"] .text-emerald-950 { color:#A7F3D0 !important; }
+    html[data-mode="dark"] .text-amber-950 { color:#FDE68A !important; }
+    html[data-mode="dark"] .text-amber-700 { color:#FCD34D !important; }
+    html[data-mode="dark"] .text-sky-700, html[data-mode="dark"] .text-sky-800,
+    html[data-mode="dark"] .text-sky-950 { color:#7DD3FC !important; }
+    html[data-mode="dark"] .text-\[\#D97706\] { color:#FBBF24 !important; }
+    html[data-mode="dark"] .border-slate-200\/60, html[data-mode="dark"] .border-slate-200\/70,
+    html[data-mode="dark"] .border-slate-200\/80, html[data-mode="dark"] .border-slate-400 { border-color:#26334D !important; }
+    html[data-mode="dark"] .border-sky-200 { border-color:rgba(2,132,199,.45) !important; }
+    html[data-mode="dark"] .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
+    html[data-mode="dark"] .divide-slate-200 > :not([hidden]) ~ :not([hidden]) { border-color:#26334D !important; }
+    /* Hover claro no dark piscava branco com texto claro por cima. */
+    html[data-mode="dark"] .hover\:bg-slate-50:hover, html[data-mode="dark"] .hover\:bg-slate-50\/80:hover,
+    html[data-mode="dark"] .hover\:bg-slate-100:hover, html[data-mode="dark"] .hover\:bg-slate-200:hover { background-color:#26334D !important; }
+    html[data-mode="dark"] .hover\:bg-emerald-50:hover, html[data-mode="dark"] .hover\:bg-emerald-100:hover { background-color:rgba(5,150,105,.30) !important; }
+    html[data-mode="dark"] .hover\:bg-amber-50:hover, html[data-mode="dark"] .hover\:bg-amber-100:hover { background-color:rgba(217,119,6,.30) !important; }
+    html[data-mode="dark"] .hover\:bg-red-50:hover, html[data-mode="dark"] .hover\:bg-red-100:hover { background-color:rgba(220,38,38,.30) !important; }
+    html[data-mode="dark"] .hover\:text-emerald-700:hover { color:#6EE7B7 !important; }
+    html[data-mode="dark"] .hover\:text-red-700:hover { color:#FCA5A5 !important; }
+    /* Faixa de alerta do dashboard (gradiente claro) no dark. */
+    html[data-mode="dark"] .from-red-50 { --tw-gradient-from:rgba(220,38,38,.20) var(--tw-gradient-from-position); --tw-gradient-to:rgba(220,38,38,0) var(--tw-gradient-to-position); --tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to); }
+    html[data-mode="dark"] .via-amber-50 { --tw-gradient-to:rgba(217,119,6,0) var(--tw-gradient-to-position); --tw-gradient-stops:var(--tw-gradient-from), rgba(217,119,6,.16) var(--tw-gradient-via-position), var(--tw-gradient-to); }
+    html[data-mode="dark"] .to-white { --tw-gradient-to:#121A2A var(--tw-gradient-to-position); }
     @media print {
       html[data-mode="dark"] .bg-white, html[data-mode="dark"] .bg-slate-50 { background:#fff !important; }
       html[data-mode="dark"] .text-slate-900, html[data-mode="dark"] .text-slate-800,
