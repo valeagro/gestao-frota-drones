@@ -8,7 +8,7 @@ Desenvolvido por Eliabe Araújo • Contato: 74 98806-6444
 
 ## Regra de paridade
 Toda mudança feita no sistema principal entra também neste repositório,
-para o link mostrar o mesmo sistema. Última sincronização: 27/12/2026 (gráfico de ciclos das baterias logo abaixo do resumo escrito, no topo do dashboard; logo sem fundo branco — versão clara direto sobre o verde da sidebar e emblema sem placa no topo).
+para o link mostrar o mesmo sistema. Última sincronização: 27/12/2026 (números dos drones corrigidos para 100023, 100024, 100025 e 100026, inclusive no cadastro já salvo no aparelho; gráfico de ciclos das baterias logo abaixo do resumo escrito, no topo do dashboard; logo sem fundo branco — versão clara direto sobre o verde da sidebar e emblema sem placa no topo).
 
 ## O que tem neste pacote
 - index.html — O SISTEMA DE VERDADE (não é página de espera), com os

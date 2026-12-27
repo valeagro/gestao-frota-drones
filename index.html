@@ -1486,10 +1486,10 @@
       return {
         fronts: ['Frente 1', 'Frente 2'],
         drones: [
-          { id: 'DRN-10023', prefix: '10023', model: 'DJI Agras T25', serial: '', front: '', hours: 0, hectares: 0, status: 'Não informado', pilot: '', notes: '' },
-          { id: 'DRN-10024', prefix: '10024', model: 'DJI Agras T25', serial: '', front: '', hours: 0, hectares: 0, status: 'Não informado', pilot: '', notes: '' },
-          { id: 'DRN-10025', prefix: '10025', model: 'DJI Agras T25P', serial: '', front: '', hours: 0, hectares: 0, status: 'Não informado', pilot: '', notes: '' },
-          { id: 'DRN-10026', prefix: '10026', model: 'DJI Agras T25P', serial: '', front: '', hours: 0, hectares: 0, status: 'Não informado', pilot: '', notes: '' }
+          { id: 'DRN-100023', prefix: '100023', model: 'DJI Agras T25', serial: '', front: '', hours: 0, hectares: 0, status: 'Não informado', pilot: '', notes: '' },
+          { id: 'DRN-100024', prefix: '100024', model: 'DJI Agras T25', serial: '', front: '', hours: 0, hectares: 0, status: 'Não informado', pilot: '', notes: '' },
+          { id: 'DRN-100025', prefix: '100025', model: 'DJI Agras T25P', serial: '', front: '', hours: 0, hectares: 0, status: 'Não informado', pilot: '', notes: '' },
+          { id: 'DRN-100026', prefix: '100026', model: 'DJI Agras T25P', serial: '', front: '', hours: 0, hectares: 0, status: 'Não informado', pilot: '', notes: '' }
         ],
         batteries: [
           // FRENTE 1 (6 baterias: 4 críticas > 1500, 2 atenção <= 1500)
@@ -1687,6 +1687,34 @@
     let prevModelFilter = 'Todos';
     let prevFrontFilter = 'Todos';
 
+    // Correcao 27/12/2026 (Eliabe): os numeros reais dos drones sao
+    // 100023, 100024, 100025 e 100026 (faltava um zero). Renomeia o
+    // cadastro ja salvo neste aparelho e tudo que aponta para ele.
+    function fixDroneNumbers(state) {
+      const map = { '10023': '100023', '10024': '100024', '10025': '100025', '10026': '100026' };
+      const fixText = (v) => typeof v === 'string' ? v.replace(/\b1002([3-6])\b/g, '10002$1') : v;
+      const fixId = (v) => (typeof v === 'string' && v.startsWith('DRN-') && map[v.slice(4)]) ? 'DRN-' + map[v.slice(4)] : v;
+      for (const d of state.drones || []) {
+        d.id = fixId(d.id);
+        if (map[d.prefix]) d.prefix = map[d.prefix];
+        d.notes = fixText(d.notes);
+      }
+      for (const listName of ['maintenances', 'preventives', 'occurrences']) {
+        for (const r of state[listName] || []) {
+          r.droneId = fixId(r.droneId);
+          r.droneLabel = fixText(r.droneLabel);
+        }
+      }
+      for (const o of state.occurrences || []) {
+        o.reportText = fixText(o.reportText);
+        o.aiReportDraft = fixText(o.aiReportDraft);
+      }
+      for (const listName of ['components', 'componentEvents']) {
+        for (const r of state[listName] || []) r.droneId = fixId(r.droneId);
+      }
+      return state;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1694,7 +1722,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && parsed.drones && parsed.batteries && parsed.parts && parsed.maintenances) {
             const defaults = getDefaultState();
-            return {
+            return fixDroneNumbers({
               ...defaults,
               ...parsed,
               preventives: Array.isArray(parsed.preventives) ? parsed.preventives : defaults.preventives,
@@ -1706,7 +1734,7 @@
               components: Array.isArray(parsed.components) ? parsed.components : [],
               componentEvents: Array.isArray(parsed.componentEvents) ? parsed.componentEvents : [],
               alertRecipients: typeof parsed.alertRecipients === 'string' ? parsed.alertRecipients : ''
-            };
+            });
           }
         }
       } catch (e) {
@@ -1889,7 +1917,7 @@
       return [
         { id: 'drones', label: 'Frota de Drones', short: 'a frota', original: 4,
           currentLabel: appState.drones.length + ' drone(s) + ' + (appState.components || []).length + ' componente(s)',
-          detail: 'Volta a frota real 10023/10024 (T25) e 10025/10026 (T25P), com série, frente, piloto e horas a confirmar. Apaga junto os componentes instalados e o histórico, que vivem neste menu.' },
+          detail: 'Volta a frota real 100023/100024 (T25) e 100025/100026 (T25P), com série, frente, piloto e horas a confirmar. Apaga junto os componentes instalados e o histórico, que vivem neste menu.' },
         { id: 'components', label: 'Componentes instalados', short: 'os componentes', original: 0,
           currentLabel: (appState.components || []).length + ' componente(s)',
           detail: 'O original é vazio: apaga os componentes instalados e o histórico de trocas, sem mexer nos drones.' },
@@ -1982,7 +2010,7 @@
     function confirmResetDefaults() {
       openConfirmModal(
         'Restaurar todos os menus?',
-        'Isso substituirá todas as alterações manuais e restaurará a frota real (10023, 10024, 10025 e 10026), as 12 baterias do relatório de ciclos, o catálogo completo de peças e os planos preventivos originais. Ocorrências, fotos e componentes cadastrados serão apagados.',
+        'Isso substituirá todas as alterações manuais e restaurará a frota real (100023, 100024, 100025 e 100026), as 12 baterias do relatório de ciclos, o catálogo completo de peças e os planos preventivos originais. Ocorrências, fotos e componentes cadastrados serão apagados.',
         () => {
           appState = getDefaultState();
           saveState();
