@@ -752,7 +752,7 @@
         <p class="text-sm leading-relaxed text-slate-600">
           Fotografa a tela <strong>“Bateria Inteligente”</strong> do controle ou escolhe a foto na galeria.
           Essa tela mostra ciclos, tensão, temperatura e corrente — mas <strong>não mostra o serial</strong>:
-          seleciona abaixo qual bateria é (ou cadastra nova pelo serial da etiqueta) e confirma os números da foto.
+          seleciona abaixo qual bateria é (ou cadastra nova pelo serial da etiqueta). A foto é comprimida e lida automaticamente — os números são preenchidos para você conferir e confirmar antes de salvar.
         </p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label class="relative flex items-center justify-center gap-2 px-4 py-4 rounded-xl text-sm font-bold bg-[#D97706] hover:bg-amber-700 text-white shadow-sm cursor-pointer">
@@ -768,7 +768,7 @@
         </div>
         <div id="photo-preview-wrap" class="hidden">
           <img id="photo-preview" alt="Foto da tela da bateria" class="w-full max-h-72 object-contain rounded-xl border border-slate-200 bg-slate-50" />
-          <p class="mt-1.5 text-xs text-slate-500">Foto carregada. Confere os números nela e confirma abaixo — a foto não é enviada nem guardada.</p>
+          <p class="mt-1.5 text-xs text-slate-500">Prévia da foto já comprimida (a original não é guardada). Confere os números preenchidos e confirma abaixo.</p>
         </div>
         <div>
           <label class="block text-xs font-bold uppercase text-slate-600 mb-1" for="photo-target">Salvar em</label>
@@ -810,6 +810,7 @@
             <input id="photo-current" type="text" inputmode="decimal" placeholder="Ex: 1,6" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
           </div>
         </div>
+        <p id="photo-ocr-status" role="status" class="hidden rounded-xl border px-4 py-3 text-sm font-semibold"></p>
         <p id="photo-error" role="alert" class="hidden rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm font-semibold text-red-700"></p>
         <div class="pt-2 flex justify-end gap-2">
           <button type="button" onclick="closeModal('modal-photo')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
@@ -1186,10 +1187,16 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        updateAllBadges();
+        return true;
       } catch (e) {
         console.error('Erro ao salvar LocalStorage:', e);
+        updateAllBadges();
+        if (typeof showToast === 'function') {
+          showToast('Memória do navegador cheia: não consegui guardar. Remove fotos próprias de drones ou limpa dados antigos e tenta de novo.');
+        }
+        return false;
       }
-      updateAllBadges();
     }
 
 
@@ -1300,28 +1307,33 @@
       const sel = document.getElementById('drone-model');
       document.getElementById('drone-model-custom-wrap').classList.toggle('hidden', sel.value !== '__outro__');
     }
-    function uploadDronePhoto(input, droneId) {
+    async function uploadDronePhoto(input, droneId) {
       const file = input.files && input.files[0];
       input.value = '';
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, 800 / Math.max(img.naturalWidth, img.naturalHeight));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
-        const drone = appState.drones.find(d => d.id === droneId);
-        if (!drone) return;
-        drone.photoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-        saveState();
+      const drone = appState.drones.find(d => d.id === droneId);
+      if (!drone) return;
+      try {
+        showToast('Comprimindo a foto do drone…');
+        const { blob } = await compressImageFile(file, 800, 220000);
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(new Error('Não consegui ler a foto comprimida. Tenta de novo.'));
+          reader.readAsDataURL(blob);
+        });
+        const previous = drone.photoDataUrl;
+        drone.photoDataUrl = dataUrl;
+        if (!saveState()) {
+          if (previous) drone.photoDataUrl = previous; else delete drone.photoDataUrl;
+          renderCurrentView();
+          return;
+        }
         renderCurrentView();
-        showToast('Foto do drone atualizada!');
-      };
-      img.onerror = () => { URL.revokeObjectURL(url); showToast('Não consegui abrir essa imagem. Tenta uma foto JPEG ou PNG.'); };
-      img.src = url;
+        showToast('Foto do drone atualizada (comprimida, sem guardar a foto cheia)!');
+      } catch (e) {
+        showToast(e && e.message ? e.message : 'Não consegui usar essa foto. Tenta uma foto JPEG ou PNG.');
+      }
     }
     function removeDronePhoto(droneId) {
       const drone = appState.drones.find(d => d.id === droneId);
@@ -1898,6 +1910,8 @@
       ).join('');
       select.innerHTML = options + '<option value="__new__">+ Cadastrar bateria nova (serial da etiqueta)</option>';
       document.getElementById('photo-error').classList.add('hidden');
+      const ocrStatus = document.getElementById('photo-ocr-status');
+      if (ocrStatus) ocrStatus.classList.add('hidden');
       togglePhotoNewFields();
       openModal('modal-photo');
     }
@@ -1909,14 +1923,211 @@
       wrap.classList.toggle('grid', isNew);
     }
 
-    function handlePhotoFile(input) {
+    // =========================================================================
+    // FOTO COMPRIMIDA + LEITURA AUTOMÁTICA (OCR) DA TELA BATERIA INTELIGENTE
+    // Foto cheia da câmera (50 MP) estoura a memória ao decodificar inteira:
+    // aqui ela é decodificada já reduzida e vira JPEG leve antes de mostrar,
+    // ler ou guardar. A foto original nunca é guardada no navegador.
+    // =========================================================================
+    async function compressImageFile(file, maxSide, targetBytes) {
+      if (!file || !String(file.type || '').startsWith('image/')) {
+        throw new Error('Esse arquivo não é uma imagem. Escolhe a foto da tela do controle (JPEG ou PNG).');
+      }
+      if (file.size > 60 * 1000 * 1000) {
+        throw new Error('Foto muito grande (' + Math.round(file.size / 1000000) + ' MB). Tira outra foto ou reduz a resolução da câmera e tenta de novo.');
+      }
+      let source = null;
+      let objectUrl = '';
+      try {
+        if (typeof createImageBitmap === 'function') {
+          try {
+            source = await createImageBitmap(file, { resizeWidth: maxSide, resizeQuality: 'high' });
+          } catch (e) {
+            source = await createImageBitmap(file).catch(() => null);
+          }
+        }
+        if (!source) {
+          objectUrl = URL.createObjectURL(file);
+          source = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => resolve(img);
+            img.onerror = () => reject(new Error(
+              'Não consegui abrir essa foto (pode ser formato HEIC ou arquivo danificado). ' +
+              'Tenta outra foto, um print da tela, ou digita os números nos campos abaixo.'));
+            img.src = objectUrl;
+          });
+        }
+        const srcW = source.naturalWidth || source.width;
+        const srcH = source.naturalHeight || source.height;
+        if (!srcW || !srcH) throw new Error('Não consegui ler as dimensões dessa foto. Tenta outra foto ou um print da tela.');
+        const scale = Math.min(1, maxSide / Math.max(srcW, srcH));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(srcW * scale));
+        canvas.height = Math.max(1, Math.round(srcH * scale));
+        const ctx2d = canvas.getContext('2d');
+        if (!ctx2d) throw new Error('Não consegui preparar a foto neste aparelho. Tenta de novo ou digita os números.');
+        ctx2d.drawImage(source, 0, 0, canvas.width, canvas.height);
+        let quality = 0.86;
+        let blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        while (blob && blob.size > targetBytes && quality > 0.45) {
+          quality -= 0.14;
+          blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+        }
+        if (!blob) throw new Error('Não consegui comprimir a foto. Tenta outra foto ou digita os números.');
+        return { blob, width: canvas.width, height: canvas.height };
+      } catch (e) {
+        if (e instanceof Error) throw e;
+        throw new Error('A foto não pôde ser processada neste aparelho (memória). Tenta de novo — ela é reduzida automaticamente — ou digita os números nos campos.');
+      } finally {
+        if (source && typeof source.close === 'function') source.close();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    let tesseractPromise = null;
+    function loadTesseract() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (!tesseractPromise) {
+        tesseractPromise = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+          script.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('leitor não carregou')));
+          script.onerror = () => { tesseractPromise = null; reject(new Error('sem internet para baixar o leitor de foto')); };
+          document.head.appendChild(script);
+        });
+      }
+      return tesseractPromise;
+    }
+
+    // Extrai ciclos/tensão/temperatura/corrente do texto lido na tela
+    // "Bateria Inteligente" (ex.: 50,1v • 43°c • 827 ciclos • 1,6A, células
+    // ~3,58 V e limites 15%/5%, que NÃO são carga nem ciclos).
+    function parseBatteryOcr(rawText) {
+      const text = String(rawText || '')
+        .replace(/([0-9])[Oo]/g, '$10').replace(/[Oo]([0-9])/g, '0$1')
+        .replace(/(\d)\s*,\s*(\d)/g, '$1.$2');
+      const found = { cycles: null, voltage: null, temperatureC: null, currentA: null };
+      const num = (re) => { const m = text.match(re); return m ? parseFloat(m[1]) : null; };
+      found.voltage = num(/(\d{2}\.\d)\s*v\b/i);
+      if (found.voltage === null || found.voltage < 30 || found.voltage > 65) {
+        const near = text.match(/tens[aã]o[^\d]{0,24}(\d{2}(?:\.\d)?)/i) || text.match(/(\d{2}\.\d)[^\d]{0,24}tens[aã]o/i);
+        found.voltage = near ? parseFloat(near[1]) : null;
+        if (found.voltage !== null && (found.voltage < 30 || found.voltage > 65)) found.voltage = null;
+      }
+      found.currentA = num(/(\d{1,2}\.\d)\s*a\b/i);
+      if (found.currentA !== null && found.currentA > 60) found.currentA = null;
+      found.temperatureC = num(/(\d{1,3}(?:\.\d)?)\s*°?\s*c\b/i);
+      if (found.temperatureC !== null && (found.temperatureC < -10 || found.temperatureC > 90)) found.temperatureC = null;
+      if (found.temperatureC === null) {
+        const nearTemp = text.match(/temperatura[^\d]{0,24}(\d{1,3}(?:\.\d)?)/i);
+        if (nearTemp) {
+          const v = parseFloat(nearTemp[1]);
+          if (v >= -10 && v <= 90) found.temperatureC = v;
+        }
+      }
+      if (found.currentA === null) {
+        const nearCurrent = text.match(/corrente[^\d]{0,30}(\d{1,2}\.\d)/i);
+        if (nearCurrent) {
+          const v = parseFloat(nearCurrent[1]);
+          if (v >= 0 && v <= 60) found.currentA = v;
+        }
+      }
+      const cycleMatches = [
+        text.match(/(\d{1,3}(?:\.\d{3})+|\d{2,4})\s*(?:n[úu]mero\s+de\s+)?ciclos/i),
+        text.match(/ciclos[^\d%]{0,6}(\d{1,3}(?:\.\d{3})+|\d{2,4})(?!\s*%)/i),
+      ].filter(Boolean).map((m) => parseInt(m[1].replace(/\./g, ''), 10))
+        .filter((v) => v >= 0 && v <= 5000);
+      if (cycleMatches.length) found.cycles = Math.max(...cycleMatches);
+      if (found.cycles === null) {
+        // Maior inteiro "solto" plausível, fora percentuais, anos e células.
+        const candidates = [];
+        const re = /(?:^|[^\d.])(\d{2,4})(?![\d.%°])/g;
+        let m;
+        while ((m = re.exec(text)) !== null) {
+          const v = parseInt(m[1], 10);
+          if (v >= 30 && v <= 5000 && !(v >= 2020 && v <= 2035)) candidates.push(v);
+        }
+        if (candidates.length) found.cycles = Math.max(...candidates);
+      }
+      return found;
+    }
+
+    async function runBatteryOcr(blob) {
+      const status = document.getElementById('photo-ocr-status');
+      const setStatus = (msg, cls) => {
+        if (!status) return;
+        status.textContent = msg;
+        status.className = 'rounded-xl border px-4 py-3 text-sm font-semibold ' + cls;
+        status.classList.remove('hidden');
+      };
+      setStatus('Foto comprimida. Lendo os números automaticamente… (na primeira vez baixa o leitor, pode demorar um pouco)',
+        'bg-amber-50 border-amber-200 text-amber-800');
+      try {
+        const Tesseract = await loadTesseract();
+        const result = await Tesseract.recognize(blob, 'eng', {
+          logger: (msg) => {
+            if (msg && msg.status === 'recognizing text' && typeof msg.progress === 'number') {
+              setStatus('Lendo a foto automaticamente… ' + Math.round(msg.progress * 100) + '%',
+                'bg-amber-50 border-amber-200 text-amber-800');
+            }
+          },
+        });
+        const found = parseBatteryOcr(result && result.data ? result.data.text : '');
+        const fmtNum = (v) => String(v).replace('.', ',');
+        const filled = [];
+        if (found.cycles !== null) { document.getElementById('photo-cycles').value = found.cycles; filled.push(found.cycles + ' ciclos'); }
+        if (found.voltage !== null) { document.getElementById('photo-voltage').value = fmtNum(found.voltage); filled.push(fmtNum(found.voltage) + ' V'); }
+        if (found.temperatureC !== null) { document.getElementById('photo-temp').value = fmtNum(found.temperatureC); filled.push(fmtNum(found.temperatureC) + ' °C'); }
+        if (found.currentA !== null) { document.getElementById('photo-current').value = fmtNum(found.currentA); filled.push(fmtNum(found.currentA) + ' A'); }
+        if (filled.length === 4) {
+          setStatus('Leitura automática: ' + filled.join(' • ') + '. Confere com a foto, seleciona a bateria e confirma para salvar.',
+            'bg-emerald-50 border-emerald-200 text-emerald-800');
+        } else if (filled.length > 0) {
+          setStatus('Li parte dos números (' + filled.join(' • ') + ') e já preenchi os campos. Completa/confere o que faltou olhando a foto, depois confirma.',
+            'bg-amber-50 border-amber-200 text-amber-800');
+        } else {
+          setStatus('Não consegui ler os números nessa foto. Aproxima mais da tela, sem reflexo, e tenta de novo — ou digita os números nos campos abaixo.',
+            'bg-red-50 border-red-200 text-red-700');
+        }
+        return found;
+      } catch (e) {
+        setStatus('A leitura automática falhou (' + (e && e.message ? e.message : 'erro inesperado') +
+          '). Os campos abaixo continuam valendo: digita os números da foto e confirma.',
+          'bg-red-50 border-red-200 text-red-700');
+        return null;
+      }
+    }
+
+
+    let photoPreviewUrl = '';
+    async function handlePhotoFile(input) {
       const file = input.files && input.files[0];
+      input.value = '';
       if (!file) return;
-      const url = URL.createObjectURL(file);
-      const img = document.getElementById('photo-preview');
-      img.src = url;
-      document.getElementById('photo-preview-wrap').classList.remove('hidden');
-      showToast('Foto carregada — confere os números e confirma abaixo.');
+      const status = document.getElementById('photo-ocr-status');
+      const err = document.getElementById('photo-error');
+      if (err) err.classList.add('hidden');
+      if (status) {
+        status.textContent = 'Comprimindo a foto (a original é grande e não será guardada)…';
+        status.className = 'rounded-xl border px-4 py-3 text-sm font-semibold bg-amber-50 border-amber-200 text-amber-800';
+        status.classList.remove('hidden');
+      }
+      try {
+        const { blob } = await compressImageFile(file, 1600, 900000);
+        if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+        photoPreviewUrl = URL.createObjectURL(blob);
+        document.getElementById('photo-preview').src = photoPreviewUrl;
+        document.getElementById('photo-preview-wrap').classList.remove('hidden');
+        await runBatteryOcr(blob);
+      } catch (e) {
+        const msg = e && e.message ? e.message : 'Não consegui processar essa foto. Tenta outra foto ou digita os números.';
+        if (status) {
+          status.textContent = msg;
+          status.className = 'rounded-xl border px-4 py-3 text-sm font-semibold bg-red-50 border-red-200 text-red-700';
+          status.classList.remove('hidden');
+        }
+        showToast(msg);
+      }
     }
 
     function savePhotoReading(e) {
