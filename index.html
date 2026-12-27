@@ -85,14 +85,15 @@
     #sidebar.sidebar-collapsed .nav-btn svg { width: 1.25rem; height: 1.25rem; }
     #sidebar.sidebar-collapsed [id^="nav-badge-"]:not(.hidden) { position: absolute; top: .125rem; right: .125rem; display: flex; align-items: center; justify-content: center; min-width: 1rem; height: 1rem; padding: 0 .25rem; font-size: 0 !important; }
     #sidebar.sidebar-collapsed [id^="nav-badge-"]:not(.hidden)::after { content: attr(data-count); font-size: 9px; font-weight: 700; line-height: 1; }
-    #sidebar.sidebar-collapsed .sidebar-footer { padding: .5rem; }
-    #sidebar.sidebar-collapsed .sidebar-footer-actions { flex-direction: column; }
+    #sidebar.sidebar-collapsed .sidebar-footer { padding: .375rem; }
+    #sidebar.sidebar-collapsed .sidebar-footer-actions { flex-direction: column; align-items: center; }
+    #sidebar.sidebar-collapsed .sidebar-footer-actions button { width: 1.75rem; flex: none; padding-left: 0; padding-right: 0; }
     /* Botao hamburguer circular branco (referencia enviada pelo Eliabe):
        circulo branco, borda cinza fina e tres barras pretas. A classe
        propria mantem o branco tambem no modo escuro. */
     .hamburger-button {
       display: flex; align-items: center; justify-content: center;
-      width: 3rem; height: 3rem; margin-left: auto; margin-right: auto;
+      width: 2rem; height: 2rem; min-height: 0; margin-left: auto; margin-right: auto;
       border: 1px solid #cbd5e1; border-radius: 9999px;
       background: #ffffff !important; color: #000000;
       box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
@@ -100,9 +101,9 @@
     }
     .hamburger-button:hover { background: #f1f5f9 !important; }
     .hamburger-button:active { transform: scale(.95); }
-    .hamburger-button-small { width: 2.75rem; height: 2.75rem; margin-left: 0; margin-right: 0; }
-    .hamburger-bars { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-    .hamburger-bars span { display: block; width: 22px; height: 3px; background: #000000; }
+    .hamburger-button-small { width: 2rem; height: 2rem; margin-left: 0; margin-right: 0; }
+    .hamburger-bars { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .hamburger-bars span { display: block; width: 14px; height: 2px; background: #000000; }
     @media (max-width: 1023.98px) {
       #sidebar.sidebar-collapsed .sidebar-close { position: static; display: block; margin: .25rem auto 0; }
     }
@@ -596,17 +597,17 @@
       </div>
 
       <!-- Rodapé da Sidebar: visual, sair da conta e créditos (compacto p/ caber os menus sem rolagem no notebook) -->
-      <div class="sidebar-footer shrink-0 space-y-2 border-t border-white/15 bg-black/25 p-3">
+      <div class="sidebar-footer shrink-0 space-y-1.5 border-t border-white/15 bg-black/25 p-2.5">
         <button id="sidebar-toggle" type="button" onclick="toggleSidebarCollapsed()" aria-expanded="true" aria-label="Retrair menu lateral" title="Retrair menu" class="hamburger-button">
           <span class="hamburger-bars" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
-        <div class="sidebar-footer-actions flex gap-2">
-          <button onclick="openModal('modal-visual')" aria-label="Mudar o visual do sistema" title="Visual" class="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-2 text-sm font-bold text-white transition hover:bg-white/20">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/><path stroke-linecap="round" d="M12 21c4 0 5-2 3.5-3.5C14 16 16 14 18 14"/></svg>
+        <div class="sidebar-footer-actions flex gap-1.5">
+          <button onclick="openModal('modal-visual')" aria-label="Mudar o visual do sistema" title="Visual" class="flex h-7 min-h-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-2 py-1 text-[11px] leading-none font-semibold whitespace-nowrap text-white transition hover:bg-white/20">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10" r="1" fill="currentColor" stroke="none"/><path stroke-linecap="round" d="M12 21c4 0 5-2 3.5-3.5C14 16 16 14 18 14"/></svg>
             <span class="sidebar-label">Visual</span>
           </button>
-          <button onclick="logout()" aria-label="Sair da conta e voltar ao login" title="Sair da conta" class="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-2 text-sm font-bold text-white transition hover:bg-white/20">
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path stroke-linecap="round" stroke-linejoin="round" d="m16 17 5-5-5-5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12H9"/></svg>
+          <button onclick="logout()" aria-label="Sair da conta e voltar ao login" title="Sair da conta" class="flex h-7 min-h-0 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/30 bg-white/10 px-2 py-1 text-[11px] leading-none font-semibold whitespace-nowrap text-white transition hover:bg-white/20">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path stroke-linecap="round" stroke-linejoin="round" d="m16 17 5-5-5-5"/><path stroke-linecap="round" stroke-linejoin="round" d="M21 12H9"/></svg>
             <span class="sidebar-label">Sair da conta</span>
           </button>
         </div>
