@@ -128,10 +128,23 @@
         linear-gradient(165deg, #f7fbf8 0%, #eef6f1 55%, #e2efe6 100%);
       animation: splashIn .45s ease both;
     }
-    /* Login: cartao branco sempre (logo sem fundo preto), mesmo no modo escuro */
-    html[data-mode="dark"] #auth-screen .bg-white { background:#fff !important; }
-    /* Sidebar no modo escuro: placa branca atras da logo completa */
-    html[data-mode="dark"] .logo-dark-plate { background:#fff; border-radius:16px; padding:8px; }
+    /* Login: cartão verde-claro sempre (logo sem fundo preto), mesmo no
+       modo escuro — sem branco puro (pedido do Eliabe, 26/12/2026). Texto e
+       campos forçados nos tons claros: senão o modo escuro deixa o texto
+       quase branco sobre o cartão e os campos escuros. */
+    #auth-screen .auth-card { background: linear-gradient(165deg, #eef6f1 0%, #d9ebde 100%); }
+    #auth-screen input { background-color:#f4faf5; color:#1e293b; border-color:#bcd6c4; }
+    html[data-mode="dark"] #auth-screen .text-slate-900 { color:#0f3d2e !important; }
+    html[data-mode="dark"] #auth-screen .text-slate-700 { color:#334155 !important; }
+    html[data-mode="dark"] #auth-screen .text-slate-600 { color:#475569 !important; }
+    html[data-mode="dark"] #auth-screen .text-slate-500 { color:#5b6b60 !important; }
+    html[data-mode="dark"] #auth-screen .border-slate-100,
+    html[data-mode="dark"] #auth-screen .border-slate-300 { border-color:#bcd6c4 !important; }
+    html[data-mode="dark"] #auth-screen input {
+      background-color:#f4faf5 !important; color:#1e293b !important; border-color:#bcd6c4 !important;
+    }
+    /* Sidebar no modo escuro: placa verde-clara atras da logo completa */
+    html[data-mode="dark"] .logo-dark-plate { background:#e3efe6; border-radius:16px; padding:8px; }
     .splash-glow {
       position: absolute; left: -20%; right: -20%; bottom: -35%; height: 55%;
       background: radial-gradient(ellipse at center, rgba(217,119,6,.18), transparent 65%);
@@ -191,7 +204,7 @@
 
   <!-- ===== Login / primeiro acesso (conta local deste aparelho) ===== -->
   <div id="auth-screen" class="fixed inset-0 z-[80] hidden items-center justify-center overflow-y-auto bg-[#0F3D2E] px-4 py-8">
-    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
+    <div class="auth-card w-full max-w-md rounded-3xl p-6 shadow-2xl ring-1 ring-emerald-900/10 sm:p-8">
       <div class="flex justify-center">
         <img data-logo="full" alt="Logo Agrovale — Sistema de Gestão de Frota, Drone Agrícola"
           class="w-44 h-auto object-contain" />
