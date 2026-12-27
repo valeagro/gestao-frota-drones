@@ -87,13 +87,27 @@
     #sidebar.sidebar-collapsed [id^="nav-badge-"]:not(.hidden)::after { content: attr(data-count); font-size: 9px; font-weight: 700; line-height: 1; }
     #sidebar.sidebar-collapsed .sidebar-footer { padding: .5rem; }
     #sidebar.sidebar-collapsed .sidebar-footer-actions { flex-direction: column; }
-    #sidebar .sidebar-toggle-icon { transition: transform .2s ease; }
-    #sidebar.sidebar-collapsed .sidebar-toggle-icon { transform: rotate(180deg); }
+    /* Botao hamburguer circular branco (referencia enviada pelo Eliabe):
+       circulo branco, borda cinza fina e tres barras pretas. A classe
+       propria mantem o branco tambem no modo escuro. */
+    .hamburger-button {
+      display: flex; align-items: center; justify-content: center;
+      width: 3rem; height: 3rem; margin-left: auto; margin-right: auto;
+      border: 1px solid #cbd5e1; border-radius: 9999px;
+      background: #ffffff !important; color: #000000;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+      transition: background-color .15s ease, transform .15s ease;
+    }
+    .hamburger-button:hover { background: #f1f5f9 !important; }
+    .hamburger-button:active { transform: scale(.95); }
+    .hamburger-button-small { width: 2.75rem; height: 2.75rem; margin-left: 0; margin-right: 0; }
+    .hamburger-bars { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .hamburger-bars span { display: block; width: 22px; height: 3px; background: #000000; }
     @media (max-width: 1023.98px) {
       #sidebar.sidebar-collapsed .sidebar-close { position: static; display: block; margin: .25rem auto 0; }
     }
     @media (prefers-reduced-motion: reduce) {
-      #sidebar, #sidebar .sidebar-toggle-icon { transition: none; }
+      #sidebar, .hamburger-button { transition: none; }
     }
 
     @media print {
@@ -583,9 +597,8 @@
 
       <!-- Rodapé da Sidebar: visual, sair da conta e créditos (compacto p/ caber os menus sem rolagem no notebook) -->
       <div class="sidebar-footer shrink-0 space-y-2 border-t border-white/15 bg-black/25 p-3">
-        <button id="sidebar-toggle" type="button" onclick="toggleSidebarCollapsed()" aria-expanded="true" aria-label="Retrair menu lateral" class="flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-2 text-sm font-bold text-white transition hover:bg-white/20">
-          <svg class="sidebar-toggle-icon w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="m11 17-5-5 5-5"/><path stroke-linecap="round" stroke-linejoin="round" d="m18 17-5-5 5-5"/></svg>
-          <span class="sidebar-label">Retrair menu</span>
+        <button id="sidebar-toggle" type="button" onclick="toggleSidebarCollapsed()" aria-expanded="true" aria-label="Retrair menu lateral" title="Retrair menu" class="hamburger-button">
+          <span class="hamburger-bars" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
         <div class="sidebar-footer-actions flex gap-2">
           <button onclick="openModal('modal-visual')" aria-label="Mudar o visual do sistema" title="Visual" class="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-2 text-sm font-bold text-white transition hover:bg-white/20">
@@ -611,8 +624,8 @@
       <!-- Cabeçalho Superior -->
       <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <button onclick="toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="Abrir menu">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <button onclick="toggleSidebar(true)" class="hamburger-button hamburger-button-small lg:hidden" aria-label="Abrir menu">
+            <span class="hamburger-bars" aria-hidden="true"><span></span><span></span><span></span></span>
           </button>
           <span class="flex shrink-0 items-center justify-center">
             <img data-logo="emblem" alt="Emblema Agrovale — drone agrícola"
@@ -2324,9 +2337,7 @@
       if (btn) {
         btn.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
         btn.setAttribute('aria-label', collapsed ? 'Expandir menu lateral' : 'Retrair menu lateral');
-        btn.title = collapsed ? 'Expandir menu' : '';
-        const label = btn.querySelector('.sidebar-label');
-        if (label) label.textContent = collapsed ? 'Expandir menu' : 'Retrair menu';
+        btn.title = collapsed ? 'Expandir menu' : 'Retrair menu';
       }
     }
     function toggleSidebarCollapsed() {
