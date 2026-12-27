@@ -79,6 +79,8 @@
     #sidebar.sidebar-collapsed .sidebar-label,
     #sidebar.sidebar-collapsed .sidebar-credits { display: none !important; }
     #sidebar.sidebar-collapsed .sidebar-sync-box { justify-content: center; }
+    #sidebar.sidebar-collapsed .sidebar-sync-btn-label,
+    #sidebar.sidebar-collapsed .sidebar-sync-time { display: none !important; }
     #sidebar.sidebar-collapsed #nav-menu { padding-left: .5rem; padding-right: .5rem; }
     #sidebar.sidebar-collapsed .nav-btn { position: relative; justify-content: center !important; padding-left: 0 !important; padding-right: 0 !important; min-height: 2.75rem; }
     #sidebar.sidebar-collapsed .nav-btn > span:first-child { font-size: 0; gap: 0; }
@@ -553,6 +555,13 @@
             </div>
             <span class="sidebar-sync-tag text-[10px] font-mono font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30">SYNC</span>
           </div>
+          <button type="button" onclick="updateDatabase()" aria-label="Atualizar banco de dados"
+            title="Atualizar banco de dados"
+            class="sidebar-sync-btn mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#D97706] px-2 py-2 text-[11px] leading-none font-bold whitespace-nowrap text-white transition hover:bg-amber-700 active:scale-[0.99]">
+            <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+            <span class="sidebar-sync-btn-label">Atualizar banco de dados</span>
+          </button>
+          <p class="sidebar-sync-time mt-1 text-center text-[10px] text-emerald-100/70"></p>
         </div>
 
         <!-- Menu de Navegação -->
@@ -646,8 +655,9 @@
           </button>
         </div>
         <div class="sidebar-credits text-[11px] leading-snug text-white/80">
-          <p id="sidebar-user" class="truncate text-xs font-semibold text-white">Gestor de frota e manutenção</p>
-          <p><span id="sidebar-meta" class="font-semibold text-white/90">Meta Frota: 20 Baterias (10/Frente)</span> • Juazeiro - BA • Agrovale Agrícola</p>
+          <p id="sidebar-user" class="text-xs font-semibold break-words text-white">Gestor de frota e manutenção</p>
+          <p id="sidebar-email" class="break-all text-white/90"></p>
+          <p>Juazeiro - BA • Agrovale Agrícola</p>
           <p>Desenvolvido por <strong class="text-white">Eliabe Araújo</strong> • <a class="font-bold text-amber-300 underline" href="tel:+5574988066444">74 98806-6444</a></p>
         </div>
         <p><a class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#25D366] px-4 py-2 text-sm font-bold text-[#06351F] shadow-sm transition hover:bg-[#1EB85A] w-full" href="https://wa.me/5574988066444?text=Ol%C3%A1%2C%20Eliabe%21%20Vim%20pelo%20sistema%20Agrovale%20de%20Gest%C3%A3o%20de%20Frota%20e%20quero%20falar%20com%20voc%C3%AA." target="_blank" rel="noreferrer" aria-label="Falar com Eliabe Araújo no WhatsApp, 74 98806-6444" title="Falar no WhatsApp"><svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span class="sidebar-label">Falar no WhatsApp</span></a></p>
@@ -1757,7 +1767,8 @@
         occurrences: [],
         components: [],
         componentEvents: [],
-        alertRecipients: ''
+        alertRecipients: '',
+        adminAlertEmail: ''
       };
     }
 
@@ -1821,7 +1832,8 @@
               occurrences: Array.isArray(parsed.occurrences) ? parsed.occurrences : [],
               components: Array.isArray(parsed.components) ? parsed.components : [],
               componentEvents: Array.isArray(parsed.componentEvents) ? parsed.componentEvents : [],
-              alertRecipients: typeof parsed.alertRecipients === 'string' ? parsed.alertRecipients : ''
+              alertRecipients: typeof parsed.alertRecipients === 'string' ? parsed.alertRecipients : '',
+              adminAlertEmail: typeof parsed.adminAlertEmail === 'string' ? parsed.adminAlertEmail : ''
             });
           }
         }
@@ -1831,10 +1843,45 @@
       return getDefaultState();
     }
 
+    const LAST_UPDATE_KEY = 'agrovale-frota-ultima-atualizacao-v1';
+    function lastUpdateLabel() {
+      try {
+        const ts = Number(localStorage.getItem(LAST_UPDATE_KEY) || 0);
+        if (!ts) return '';
+        return 'Última atualização: ' + new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      } catch (e) { return ''; }
+    }
+    function refreshSyncUi() {
+      document.querySelectorAll('.sidebar-sync-time').forEach(el => { el.textContent = lastUpdateLabel(); });
+      document.querySelectorAll('.db-last-update').forEach(el => {
+        el.textContent = lastUpdateLabel() || 'Ainda não houve atualização manual neste aparelho.';
+      });
+    }
+    // Atualizar banco de dados (igual ao ERP e ao sistema principal): no dia
+    // a dia salva direto; o botão grava tudo de novo no banco deste aparelho,
+    // confere a leitura de volta e mostra o horário. No sistema principal,
+    // ele ainda envia o que ficou guardado sem internet.
+    function updateDatabase() {
+      const ok = saveState();
+      let verified = false;
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        verified = Boolean(parsed && Array.isArray(parsed.drones) && Array.isArray(parsed.batteries));
+      } catch (e) { verified = false; }
+      refreshSyncUi();
+      if (ok && verified) {
+        showToast('Banco de dados atualizado: dados gravados e conferidos neste aparelho (' + lastUpdateLabel().replace('Última atualização: ', '') + ').');
+      } else {
+        showToast('Não consegui atualizar o banco neste aparelho: memória do navegador cheia ou bloqueada. Baixa o backup JSON em Relatórios e libera espaço.', 'warning');
+      }
+      if (typeof currentTab !== 'undefined' && currentTab === 'reports' && typeof renderCurrentView === 'function') renderCurrentView();
+    }
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        try { localStorage.setItem(LAST_UPDATE_KEY, String(Date.now())); } catch (e) { /* sem horário */ }
         updateAllBadges();
+        refreshSyncUi();
         return true;
       } catch (e) {
         console.error('Erro ao salvar LocalStorage:', e);
@@ -4491,7 +4538,7 @@
     // laudo com IA nem envio de e-mail; o banco do sistema principal segue
     // oficial até a migração Supabase testada.
     // =========================================================================
-    const PARITY_VERSION = '26/12/2026 — sincronizado com o sistema principal';
+    const PARITY_VERSION = '27/12/2026 — sincronizado com o sistema principal (atualizar banco de dados + alertas e-mail admin)';
     const brl = (n) => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00A0/g, ' ');
     const fmtNum = (n) => (Number(n) || 0).toLocaleString('pt-BR');
     const uid = (prefix) => prefix + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -4739,8 +4786,6 @@
       setBadge('nav-badge-prev', m.alertPreventives.length, m.alertPreventives.length === 1 ? 'alerta' : 'alertas');
       setBadge('nav-badge-req', totalReqUnits, 'un. a comprar');
       setBadge('nav-badge-reports', m.criticalBatsCount + m.overduePreventives.length, 'alertas');
-      const meta = document.getElementById('sidebar-meta');
-      if (meta) meta.textContent = `Meta de baterias: ${m.targetTotal} (${TARGET_BATTERIES_PER_FRONT} por frente)`;
     }
     function switchTab(tab) {
       currentTab = tab;
@@ -6259,8 +6304,36 @@
     }
     function saveAlertRecipients() {
       appState.alertRecipients = document.getElementById('alert-recipients').value.trim();
+      const adminEl = document.getElementById('admin-alert-email');
+      if (adminEl) appState.adminAlertEmail = adminEl.value.trim();
       saveState();
-      showToast('E-mails de alerta salvos neste aparelho. O envio de verdade depende de conectar um provedor de e-mail.');
+      showToast('E-mails de alerta salvos: administrador Eliabe e equipe. Nesta versão do navegador o envio abre o e-mail pronto para você apertar enviar; no sistema principal sai automático pelo Gmail conectado.');
+    }
+    function alertEmailRecipients() {
+      const list = String(appState.alertRecipients || '').split(/[,;\n]+/).map(x => x.trim()).filter(Boolean);
+      const admin = String(appState.adminAlertEmail || '').trim();
+      return [...new Set([...(admin ? [admin] : []), ...list])];
+    }
+    function sendAlertsByEmail() {
+      const recipients = alertEmailRecipients();
+      if (!recipients.length) {
+        showToast('Preenche o e-mail do administrador Eliabe (ou da equipe) e salva antes de enviar.', 'warning');
+        return;
+      }
+      const alerts = alertsList();
+      const subject = '[Agrovale Frota] ' + (alerts.length ? alerts.length + ' alerta(s) da frota' : 'Sem alertas na frota');
+      const body = alerts.length
+        ? 'Olá, Eliabe. Alertas atuais do sistema de frota Agrovale:\n\n' + alerts.map(a => '- ' + a.title + ': ' + a.detail).join('\n') + '\n\nDetalhes nos menus do sistema.'
+        : 'Olá, Eliabe. Nenhum alerta ativo na frota agora: baterias, ocorrências, preventivas, componentes e estoque em ordem.';
+      window.open('mailto:' + encodeURIComponent(recipients.join(',')) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body), '_self');
+      showToast('E-mail de alertas aberto para ' + recipients.join(', ') + ' — confere e aperta enviar.');
+    }
+    function notifyAdminPasswordReset(accountEmail) {
+      const recipients = alertEmailRecipients();
+      if (!recipients.length) return;
+      const subject = '[Agrovale Frota] Redefinição de senha neste aparelho';
+      const body = 'Olá, Eliabe. O acesso do sistema de frota neste navegador foi redefinido' + (accountEmail ? ' (conta ' + accountEmail + ')' : '') + ' em ' + new Date().toLocaleString('pt-BR') + '. Se não foi você, confere o aparelho. No sistema principal, o aviso de redefinição de senha vai automático para o seu e-mail Google.';
+      window.open('mailto:' + encodeURIComponent(recipients.join(',')) + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body), '_self');
     }
     function renderReports() {
       const alerts = alertsList();
@@ -6275,10 +6348,15 @@
           </section>
           <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
             <h2 class="text-base font-bold text-slate-900">Alertas por e-mail</h2>
-            <label for="alert-recipients" class="block text-xs font-bold uppercase text-slate-600">E-mails que recebem os alertas</label>
-            <input id="alert-recipients" type="text" value="${escapeHtml(appState.alertRecipients || '')}" placeholder="Ex.: nome@empresa.com.br, manutencao@empresa.com.br" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-            <p class="text-xs text-slate-500 leading-relaxed">Sem provedor de e-mail conectado, nenhum e-mail sai de verdade: os alertas detectados ficam listados abaixo, aguardando configuração.</p>
-            <button type="button" onclick="saveAlertRecipients()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">Salvar e-mails de alerta</button>
+            <label for="admin-alert-email" class="block text-xs font-bold uppercase text-slate-600">E-mail do administrador (Eliabe)</label>
+            <input id="admin-alert-email" type="email" value="${escapeHtml(appState.adminAlertEmail || '')}" placeholder="Teu e-mail Google (Gmail)" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            <label for="alert-recipients" class="block text-xs font-bold uppercase text-slate-600">E-mails da equipe (opcional)</label>
+            <input id="alert-recipients" type="text" value="${escapeHtml(appState.alertRecipients || '')}" placeholder="Ex.: manutencao@empresa.com.br, operacao@empresa.com.br" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            <p class="text-xs text-slate-500 leading-relaxed">Alertas da frota e aviso de redefinição de senha vão para o administrador Eliabe e a equipe. Nesta versão do navegador o botão abre o e-mail pronto (você aperta enviar); no sistema principal o envio é automático pelo teu Gmail conectado.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="saveAlertRecipients()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">Salvar e-mails de alerta</button>
+              <button type="button" onclick="sendAlertsByEmail()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#D97706] hover:bg-amber-700 text-white transition">Enviar alertas por e-mail</button>
+            </div>
           </section>
         </div>
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
@@ -6322,6 +6400,12 @@
           <h3 class="text-sm font-bold text-slate-900">Restaurar um menu por vez</h3>
           <p class="text-sm text-slate-600 leading-relaxed">Só o menu escolhido volta aos dados originais; os outros ficam como estão. Não dá para desfazer — baixa o backup antes.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">${restoreAreasHtml()}</div>
+          <h3 class="text-sm font-bold text-slate-900 pt-2">Banco de dados</h3>
+          <p class="text-sm text-slate-600 leading-relaxed">No dia a dia cada alteração já salva direto. O botão <strong>Atualizar banco de dados</strong> grava tudo de novo, confere a leitura e mostra o horário — igual ao ERP. No sistema principal, ele ainda envia o que ficou guardado neste aparelho quando a internet falhou.</p>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="updateDatabase()" aria-label="Atualizar banco de dados" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#D97706] hover:bg-amber-700 text-white transition">Atualizar banco de dados</button>
+            <span class="db-last-update text-xs font-semibold text-slate-500">${escapeHtml(lastUpdateLabel() || 'Ainda não houve atualização manual neste aparelho.')}</span>
+          </div>
           <h3 class="text-sm font-bold text-slate-900 pt-2">Todos os menus de uma vez</h3>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="downloadBackupJson()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">Baixar backup JSON</button>
@@ -6381,7 +6465,10 @@
       const account = loadAccount();
       const session = loadSession();
       const nameEl = document.getElementById('sidebar-user');
-      if (nameEl) nameEl.textContent = account && session ? `${account.name} • ${account.email}` : 'Gestor de frota e manutenção';
+      const emailEl = document.getElementById('sidebar-email');
+      // Nome e e-mail completos nos créditos, sem corte e sem meta de baterias.
+      if (nameEl) nameEl.textContent = account && session ? account.name : 'Gestor de frota e manutenção';
+      if (emailEl) emailEl.textContent = account && session ? account.email : '';
     }
     // Apresentacao: fundo solido, so sai no clique em "Entrar agora"
     // (sem temporizador). Enquanto ela esta aberta, login e dashboard
@@ -6486,11 +6573,14 @@
         'Redefinir acesso neste aparelho?',
         'A conta atual sai e o próximo acesso cria uma conta nova. Os dados da frota guardados neste navegador ficam.',
         () => {
+          const account = loadAccount();
           localStorage.removeItem(ACCOUNT_KEY);
           localStorage.removeItem(SESSION_KEY);
           updateAccountUi();
           showAuthPanel('create');
           showToast('Acesso redefinido. Cria a nova conta do gestor.', 'warning');
+          // Aviso ao administrador Eliabe (e-mail pronto para enviar).
+          notifyAdminPasswordReset(account ? account.email : '');
         }
       );
     }
