@@ -99,7 +99,7 @@
     html[data-mode="dark"] .text-slate-900, html[data-mode="dark"] .text-slate-800,
     html[data-mode="dark"] .text-\[\#1E293B\] { color:#E2E8F0 !important; }
     html[data-mode="dark"] .text-slate-700, html[data-mode="dark"] .text-slate-600 { color:#CBD5E1 !important; }
-    html[data-mode="dark"] .text-slate-500, html[data-mode="dark"] .text-slate-400 { color:#94A3B8 !important; }
+    html[data-mode="dark"] .text-slate-500, html[data-mode="dark"] .text-slate-400 { color:#A8B8CC !important; }
     html[data-mode="dark"] .text-emerald-800, html[data-mode="dark"] .text-emerald-700,
     html[data-mode="dark"] .text-emerald-900 { color:#6EE7B7 !important; }
     html[data-mode="dark"] .text-amber-800, html[data-mode="dark"] .text-amber-900 { color:#FCD34D !important; }
@@ -111,7 +111,14 @@
     html[data-mode="dark"] .border-amber-200, html[data-mode="dark"] .border-amber-300 { border-color:rgba(217,119,6,.5) !important; }
     html[data-mode="dark"] .border-red-200, html[data-mode="dark"] .border-red-300 { border-color:rgba(220,38,38,.45) !important; }
     html[data-mode="dark"] input, html[data-mode="dark"] select, html[data-mode="dark"] textarea {
-      background-color:#1B2740 !important; color:#E2E8F0 !important; border-color:#26334D !important;
+      background-color:#1B2740 !important; color:#E2E8F0 !important; border-color:#33465F !important;
+    }
+    html[data-mode="dark"] ::placeholder { color:#A8B8CC !important; opacity:1; }
+    ::placeholder { color:#52657A; opacity:1; }
+    /* Âmbar com texto escuro: branco sobre #D97706 não tem contraste. */
+    .bg-\[\#D97706\] { color:#1C1005 !important; }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size:16px !important; }
     }
     html[data-mode="dark"] ::-webkit-scrollbar-track { background:#1B2740; }
     html[data-mode="dark"] ::-webkit-scrollbar-thumb { background:#26334D; }
@@ -122,17 +129,16 @@
     }
     /* ===== Paridade com o sistema principal: apresentação, login, laudo ===== */
     .splash-screen {
-      /* Fundo claro sempre: a logo vai sem o fundo preto (so a logo). */
-      background:
-        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(5,150,105,.20), transparent 65%),
-        linear-gradient(165deg, #f7fbf8 0%, #eef6f1 55%, #e2efe6 100%);
+      /* Fundo solido claro sempre: so a logo, sem fundo preto, e nada do
+         sistema aparece atras da apresentacao. */
+      background:#EEF6F1;
       animation: splashIn .45s ease both;
     }
     /* Login: cartão verde-claro sempre (logo sem fundo preto), mesmo no
        modo escuro — sem branco puro (pedido do Eliabe, 26/12/2026). Texto e
        campos forçados nos tons claros: senão o modo escuro deixa o texto
        quase branco sobre o cartão e os campos escuros. */
-    #auth-screen .auth-card { background: linear-gradient(165deg, #eef6f1 0%, #d9ebde 100%); }
+    #auth-screen .auth-card { background:#EEF6F1; }
     #auth-screen input { background-color:#f4faf5; color:#1e293b; border-color:#bcd6c4; }
     html[data-mode="dark"] #auth-screen .text-slate-900 { color:#0f3d2e !important; }
     html[data-mode="dark"] #auth-screen .text-slate-700 { color:#334155 !important; }
@@ -144,12 +150,7 @@
       background-color:#f4faf5 !important; color:#1e293b !important; border-color:#bcd6c4 !important;
     }
     /* Sidebar no modo escuro: placa verde-clara atras da logo completa */
-    html[data-mode="dark"] .logo-dark-plate { background:#e3efe6; border-radius:16px; padding:8px; }
-    .splash-glow {
-      position: absolute; left: -20%; right: -20%; bottom: -35%; height: 55%;
-      background: radial-gradient(ellipse at center, rgba(217,119,6,.18), transparent 65%);
-      pointer-events: none;
-    }
+    .logo-dark-plate { background:#E3EFE6; border-radius:16px; padding:8px; }
     @keyframes splashIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes splashFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
     .splash-float { animation: splashFloat 2.6s ease-in-out infinite; }
@@ -189,16 +190,14 @@
 </head>
 <body class="bg-[#F8FAFC] text-slate-800 antialiased selection:bg-agro-900 selection:text-white">
   <!-- ===== Apresentação (abertura do link e após o login) ===== -->
-  <div id="splash" class="splash-screen fixed inset-0 z-[90] hidden items-center justify-center overflow-hidden px-6 text-[#0F3D2E]">
-    <div class="splash-glow" aria-hidden="true"></div>
+  <div id="splash" class="splash-screen fixed inset-0 z-[90] flex items-center justify-center overflow-y-auto px-6 py-6 text-[#0F3D2E]" role="dialog" aria-modal="true" aria-label="Apresentação do sistema Agrovale de gestão de frota de drones">
     <div class="relative flex max-w-md flex-col items-center text-center">
       <img data-logo="full" alt="Logo Agrovale — Sistema de Gestão de Frota, Drone Agrícola"
         class="w-[min(60vw,255px)] sm:w-[330px] h-auto object-contain" />
-      <p class="mt-4 text-xs text-emerald-900/70">Frota • Baterias • Ocorrências e laudo • Preventiva • Compras</p>
-      <div class="splash-bar mt-7" aria-hidden="true"><span></span></div>
-      <button type="button" onclick="dismissSplash()" class="mt-6 rounded-xl bg-white/60 px-5 py-2.5 text-sm font-bold text-emerald-950 ring-1 ring-emerald-900/25 transition hover:bg-white">Entrar agora</button>
-      <p class="mt-8 text-xs text-emerald-900/80">Desenvolvido por <strong class="text-emerald-950">Eliabe Araújo</strong></p>
-      <p class="mt-1 text-xs text-emerald-900/80">Contato: <a class="font-bold text-amber-700 underline" href="tel:+5574988066444">74 98806-6444</a></p>
+      <p class="mt-4 text-[15px] font-medium leading-relaxed text-[#14532D]">Frota, baterias, almoxarifado, ocorrências com laudo técnico, preventiva e compras — a operação inteira num só lugar.</p>
+      <button type="button" id="splash-enter" onclick="dismissSplash()" class="mt-6 min-h-12 rounded-full bg-[#0F3D2E] px-8 py-3 text-base font-bold text-white shadow-md transition hover:bg-emerald-800">Entrar agora</button>
+      <p class="mt-6 text-sm font-bold text-[#0F3D2E]">Desenvolvido por Eliabe Araújo</p>
+      <p class="mt-1.5"><a class="inline-flex min-h-11 items-center rounded-full border border-emerald-900/40 bg-white px-4 py-2 text-sm font-bold text-[#0F3D2E]" href="tel:+5574988066444">74 98806-6444</a></p>
     </div>
   </div>
 
@@ -217,7 +216,7 @@
         </div>
         <div>
           <label for="login-email" class="mb-1 block text-xs font-bold uppercase text-slate-600">E-mail de acesso</label>
-          <input id="login-email" type="email" autocomplete="username" required placeholder="gestor@agrovale.com.br" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <input id="login-email" type="email" autocomplete="username" required placeholder="Ex.: nome@empresa.com.br" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
         <div>
           <label for="login-password" class="mb-1 block text-xs font-bold uppercase text-slate-600">Senha</label>
@@ -225,9 +224,8 @@
         </div>
         <p id="login-error" role="alert" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"></p>
         <button type="submit" class="w-full rounded-xl bg-[#0F3D2E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">Entrar</button>
-        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <div class="flex flex-wrap items-center justify-center gap-2 text-sm">
           <button type="button" onclick="showAuthPanel('forgot')" class="font-bold text-[#0F3D2E] hover:underline">Esqueci minha senha</button>
-          <button type="button" onclick="openModal('modal-visual')" class="font-semibold text-slate-600 hover:underline">Visual — claro / escuro</button>
         </div>
       </form>
 
@@ -238,11 +236,11 @@
         </div>
         <div>
           <label for="create-name" class="mb-1 block text-xs font-bold uppercase text-slate-600">Nome do gestor</label>
-          <input id="create-name" type="text" autocomplete="name" required value="Robson Paixão" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <input id="create-name" type="text" autocomplete="name" required placeholder="Nome completo do gestor" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
         <div>
           <label for="create-email" class="mb-1 block text-xs font-bold uppercase text-slate-600">E-mail de acesso</label>
-          <input id="create-email" type="email" autocomplete="username" required placeholder="gestor@agrovale.com.br" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          <input id="create-email" type="email" autocomplete="username" required placeholder="Ex.: nome@empresa.com.br" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
         </div>
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div>
@@ -256,7 +254,6 @@
         </div>
         <p id="create-error" role="alert" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"></p>
         <button type="submit" class="w-full rounded-xl bg-[#0F3D2E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">Criar conta e entrar</button>
-        <button type="button" onclick="openModal('modal-visual')" class="text-sm font-semibold text-slate-600 hover:underline">Visual — claro / escuro</button>
       </form>
 
       <div id="auth-forgot-panel" class="mt-6 hidden space-y-4">
@@ -268,7 +265,10 @@
         <button type="button" onclick="showAuthPanel('login')" class="text-sm font-bold text-[#0F3D2E] hover:underline">Voltar para o login</button>
       </div>
 
-      <p class="mt-7 border-t border-slate-100 pt-4 text-center text-xs text-slate-500">
+      <div class="mt-6 flex justify-center">
+        <button type="button" onclick="openModal('modal-visual')" aria-label="Mudar o visual do sistema" class="min-h-11 rounded-full border border-emerald-900/30 bg-white px-4 py-2 text-sm font-bold text-[#0F3D2E]">Visual — claro / escuro e paleta</button>
+      </div>
+      <p class="mt-5 border-t border-slate-200 pt-4 text-center text-xs text-slate-600">
         Desenvolvido por <strong class="text-slate-700">Eliabe Araújo</strong> •
         <a class="font-bold text-[#0F3D2E] underline" href="tel:+5574988066444">74 98806-6444</a>
       </p>
@@ -428,13 +428,13 @@
   </div>
 
 
-  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+  <div id="app" class="min-h-screen flex-col lg:flex-row" style="display:none" aria-hidden="true">
     <!-- Backdrop da Sidebar Mobile -->
     <div id="mobile-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
 
     <!-- Barra Lateral de Navegação -->
-    <aside id="sidebar" class="no-print fixed lg:static inset-y-0 left-0 z-50 w-72 bg-[#0F3D2E] text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col justify-between border-r border-emerald-950/80 shadow-xl lg:shadow-none">
-      <div>
+    <aside id="sidebar" class="no-print fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-dvh w-72 shrink-0 bg-[#0F3D2E] text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col border-r border-emerald-950/80 shadow-xl lg:shadow-none">
+      <div class="flex min-h-0 flex-1 flex-col">
         <!-- Cabeçalho da Marca -->
         <div class="relative p-5 border-b border-emerald-800/60">
           <div class="flex justify-center">
@@ -456,7 +456,7 @@
               </span>
               <div>
                 <p class="text-xs font-semibold text-white">Safra • Pulverização</p>
-                <p class="text-[11px] text-emerald-300/75">Dados salvos localmente</p>
+                <p class="text-xs text-white/80">Dados salvos localmente</p>
               </div>
             </div>
             <span class="text-[10px] font-mono font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30">SYNC</span>
@@ -464,7 +464,7 @@
         </div>
 
         <!-- Menu de Navegação -->
-        <nav class="p-4 space-y-1" id="nav-menu">
+        <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-4" id="nav-menu" aria-label="Módulos">
           <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md">
             <span class="flex items-center gap-3">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
@@ -477,7 +477,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
               Frota de Drones
             </span>
-            <span id="nav-badge-drones" class="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-200">3</span>
+            <span id="nav-badge-drones" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 whitespace-nowrap hidden"></span>
           </button>
 
           <button data-tab="batteries" onclick="switchTab('batteries')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
@@ -485,7 +485,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></svg>
               Baterias &amp; Rodízio
             </span>
-            <span id="nav-badge-bat" class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">7 Crít.</span>
+            <span id="nav-badge-bat" class="text-[11px] font-bold whitespace-nowrap px-2 py-0.5 rounded-full bg-red-600 text-white hidden"></span>
           </button>
 
           <button data-tab="inventory" onclick="switchTab('inventory')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
@@ -493,7 +493,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
               Almoxarifado &amp; Peças
             </span>
-            <span id="nav-badge-parts" class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-200">0</span>
+            <span id="nav-badge-parts" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 whitespace-nowrap hidden"></span>
           </button>
 
           <button data-tab="occurrences" onclick="switchTab('occurrences')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
@@ -501,7 +501,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
               Ocorrências
             </span>
-            <span id="nav-badge-occ" class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-600 text-white">0</span>
+            <span id="nav-badge-occ" class="text-[11px] font-bold whitespace-nowrap px-2 py-0.5 rounded-full bg-red-600 text-white hidden"></span>
           </button>
 
           <button data-tab="maintenance" onclick="switchTab('maintenance')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
@@ -509,7 +509,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
               Manutenções &amp; Alertas
             </span>
-            <span id="nav-badge-maint" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#D97706] text-white">2</span>
+            <span id="nav-badge-maint" class="text-[11px] font-bold whitespace-nowrap px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 whitespace-nowrap hidden"></span>
           </button>
 
           <button data-tab="preventive" onclick="switchTab('preventive')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
@@ -517,7 +517,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 15l2 2 4-4"/></svg>
               Preventiva
             </span>
-            <span id="nav-badge-prev" class="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500 text-slate-950">0</span>
+            <span id="nav-badge-prev" class="text-[11px] font-bold whitespace-nowrap px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 hidden"></span>
           </button>
 
           <button data-tab="procurement" onclick="switchTab('procurement')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
@@ -525,7 +525,7 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
               Compras
             </span>
-            <span id="nav-badge-req" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950">0</span>
+            <span id="nav-badge-req" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950 whitespace-nowrap hidden"></span>
           </button>
 
           <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
@@ -533,24 +533,24 @@
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M8 17v-6m5 6V7m5 10v-3"/></svg>
               Relatórios e alertas
             </span>
-            <span id="nav-badge-reports" class="text-xs font-bold px-2 py-0.5 rounded-full bg-[#D97706] text-white">0</span>
+            <span id="nav-badge-reports" class="text-[11px] font-bold whitespace-nowrap px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 whitespace-nowrap hidden"></span>
           </button>
         </nav>
       </div>
 
       <!-- Rodapé da Sidebar: visual, sair da conta e créditos -->
-      <div class="p-4 border-t border-emerald-800/60 bg-emerald-950/50 space-y-3">
-        <button onclick="openModal('modal-visual')" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-white/10 hover:bg-white/20 text-white border border-white/25 transition flex items-center justify-center gap-2">
+      <div class="shrink-0 space-y-3 border-t border-white/15 bg-black/25 p-4">
+        <button onclick="openModal('modal-visual')" aria-label="Mudar o visual do sistema" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
           Visual — claro / escuro e paleta
         </button>
-        <button onclick="logout()" class="w-full py-2.5 px-3 rounded-xl text-xs font-bold bg-white text-[#0F3D2E] hover:bg-emerald-50 transition flex items-center justify-center gap-2">
+        <button onclick="logout()" aria-label="Sair da conta e voltar ao login" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
           Sair da conta
         </button>
-        <div class="text-[11px] text-emerald-200/70 leading-relaxed">
-          <p id="sidebar-user" class="font-semibold text-emerald-100">Gestor de frota e manutenção</p>
-          <p id="sidebar-meta" class="font-semibold text-emerald-100">Meta Frota: 20 Baterias (10/Frente)</p>
+        <div class="text-xs leading-relaxed text-white/85">
+          <p id="sidebar-user" class="font-semibold text-white">Gestor de frota e manutenção</p>
+          <p id="sidebar-meta" class="font-semibold text-white">Meta Frota: 20 Baterias (10/Frente)</p>
           <p>Juazeiro - BA • Agrovale Agrícola</p>
-          <p>Desenvolvido por <strong class="text-emerald-100">Eliabe Araújo</strong> • <a class="font-bold text-amber-300 underline" href="tel:+5574988066444">74 98806-6444</a></p>
+          <p>Desenvolvido por <strong class="text-white">Eliabe Araújo</strong> • <a class="font-bold text-amber-300 underline" href="tel:+5574988066444">74 98806-6444</a></p>
         </div>
       </div>
     </aside>
@@ -563,8 +563,10 @@
           <button onclick="toggleSidebar(true)" class="lg:hidden p-2.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100" aria-label="Abrir menu">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
           </button>
-          <img data-logo="emblem" alt="Emblema Agrovale — drone agrícola"
-            class="hidden sm:block h-12 w-[72px] shrink-0 object-contain" />
+          <span class="flex shrink-0 items-center justify-center rounded-xl bg-[#E3EFE6] px-1.5 py-1 ring-1 ring-slate-200">
+            <img data-logo="emblem" alt="Emblema Agrovale — drone agrícola"
+              class="h-11 w-16 shrink-0 object-contain" />
+          </span>
           <div>
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold uppercase tracking-wider text-[#0F3D2E] bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">AGROVALE • Sistema de Gestão de Frota</span>
@@ -574,15 +576,6 @@
           </div>
         </div>
 
-        <!-- Visual e sair da conta (ação de cadastro fica no menu específico) -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openModal('modal-visual')" aria-label="Mudar o visual do sistema" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 transition">
-            Visual
-          </button>
-          <button onclick="logout()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm transition">
-            Sair
-          </button>
-        </div>
       </header>
 
       <!-- Container de Notificações (Toast) -->
@@ -1106,57 +1099,37 @@
 
   
   <!-- ===== Modal: Ocorrência (relato → patrimônio → manutenção/laudo) ===== -->
-  <div id="modal-occurrence" onclick="if(event.target === this) closeModal('modal-occurrence')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl max-w-4xl w-full border border-slate-200 shadow-2xl overflow-hidden my-8">
-      <div class="px-6 py-4 bg-[#0F3D2E] text-white flex items-center justify-between sticky top-0 z-10">
+  <div id="modal-occurrence" onclick="if(event.target === this) closeModal('modal-occurrence')" class="fixed inset-0 z-50 hidden items-end justify-center bg-slate-900/60 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="modal-occurrence-title">
+    <div class="flex max-h-[94dvh] w-full max-w-4xl flex-col overflow-hidden rounded-t-2xl border border-slate-200 bg-white shadow-2xl sm:rounded-2xl">
+      <div class="z-10 flex shrink-0 items-center justify-between gap-3 bg-[#0F3D2E] px-5 py-3.5 text-white sm:px-6">
         <h3 id="modal-occurrence-title" class="font-bold text-base">Nova ocorrência</h3>
-        <button type="button" onclick="closeModal('modal-occurrence')" class="text-emerald-200 hover:text-white p-1" aria-label="Fechar ocorrência">✕</button>
+        <button type="button" onclick="closeModal('modal-occurrence')" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-white hover:bg-emerald-800" aria-label="Fechar ocorrência">✕</button>
       </div>
-      <form onsubmit="saveOccurrence(event)" class="p-6 space-y-7">
+      <form onsubmit="saveOccurrence(event)" class="min-h-0 flex-1 space-y-7 overflow-y-auto overscroll-contain p-5 sm:p-6">
         <input type="hidden" id="occ-edit-id" />
 
-        <section class="space-y-3">
-          <h4 class="text-sm font-extrabold text-slate-900">1. Fluxo da ocorrência</h4>
-          <p class="text-xs text-slate-500 leading-relaxed">Ordem real: <strong>piloto relata</strong> → <strong>patrimônio registra e gera o número</strong> → <strong>manutenção investiga, faz o laudo e entra com a ação</strong>. Sem o número do patrimônio, a ocorrência não sai do relato preliminar.</p>
+        <nav class="flex flex-wrap gap-1.5" aria-label="Seções do formulário de ocorrência">
+          <button type="button" onclick="document.getElementById('occ-section-1').scrollIntoView({behavior:'smooth'})" class="min-h-10 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-[13px] font-bold text-slate-800">1. Identificação</button>
+          <button type="button" onclick="document.getElementById('occ-section-2').scrollIntoView({behavior:'smooth'})" class="min-h-10 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-[13px] font-bold text-slate-800">2. Relato do piloto</button>
+          <button type="button" onclick="document.getElementById('occ-section-3').scrollIntoView({behavior:'smooth'})" class="min-h-10 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-[13px] font-bold text-slate-800">3. Patrimônio</button>
+          <button type="button" onclick="document.getElementById('occ-section-4').scrollIntoView({behavior:'smooth'})" class="min-h-10 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-[13px] font-bold text-slate-800">4. Manutenção</button>
+          <button type="button" onclick="document.getElementById('occ-section-5').scrollIntoView({behavior:'smooth'})" class="min-h-10 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-[13px] font-bold text-slate-800">5. Peças e valores</button>
+          <button type="button" onclick="document.getElementById('occ-section-6').scrollIntoView({behavior:'smooth'})" class="min-h-10 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-[13px] font-bold text-slate-800">6. Fotos</button>
+          <button type="button" onclick="document.getElementById('occ-section-7').scrollIntoView({behavior:'smooth'})" class="min-h-10 rounded-full border border-slate-300 bg-slate-50 px-3 py-1.5 text-[13px] font-bold text-slate-800">7. Laudo</button>
+        </nav>
+        <div class="grid gap-2 sm:grid-cols-3" aria-label="Fluxo da ocorrência: piloto relata, patrimônio registra e gera o número, manutenção investiga e lauda">
+          <p class="rounded-2xl border border-emerald-300 bg-emerald-50 px-3.5 py-3 text-[13px] font-bold text-slate-900">1. Relato preliminar do piloto</p>
+          <p class="rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-[13px] font-bold text-slate-900">2. Registro oficial no patrimônio (gera o número)</p>
+          <p class="rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-[13px] font-bold text-slate-900">3. Manutenção: investigação, laudo e ação</p>
+        </div>
+        <p class="text-sm text-slate-600">Para registrar rápido: drone, relato do piloto e fotos já bastam para salvar como relato preliminar. Patrimônio, investigação, peças e laudo podem ser completados depois, editando a ocorrência.</p>
+        <section id="occ-section-1" class="scroll-mt-4 space-y-3">
+          <h4 class="text-sm font-extrabold text-slate-900">1. Etapa e identificação do ocorrido</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="occ-status" class="block text-xs font-bold uppercase text-slate-600 mb-1">Etapa atual *</label>
-              <select id="occ-status" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+              <select id="occ-status" required onchange="occStageChanged()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
             </div>
-            <div>
-              <label for="occ-patrimony" class="block text-xs font-bold uppercase text-slate-600 mb-1">Nº da ocorrência no patrimônio</label>
-              <input id="occ-patrimony" type="text" placeholder="Gerado pelo setor de patrimônio" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-            </div>
-            <div>
-              <label for="occ-pilot-report-at" class="block text-xs font-bold uppercase text-slate-600 mb-1">Relato do piloto recebido em</label>
-              <input id="occ-pilot-report-at" type="datetime-local" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-            </div>
-            <div>
-              <label for="occ-patrimony-by" class="block text-xs font-bold uppercase text-slate-600 mb-1">Registrado no patrimônio por</label>
-              <input id="occ-patrimony-by" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-            </div>
-            <div>
-              <label for="occ-patrimony-at" class="block text-xs font-bold uppercase text-slate-600 mb-1">Registro no patrimônio em</label>
-              <input id="occ-patrimony-at" type="datetime-local" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-            </div>
-            <div>
-              <label for="occ-maintenance-owner" class="block text-xs font-bold uppercase text-slate-600 mb-1">Responsável da manutenção</label>
-              <input id="occ-maintenance-owner" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-            </div>
-            <div>
-              <label for="occ-investigation-at" class="block text-xs font-bold uppercase text-slate-600 mb-1">Investigação desde</label>
-              <input id="occ-investigation-at" type="datetime-local" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-            </div>
-            <div>
-              <label for="occ-concluded-at" class="block text-xs font-bold uppercase text-slate-600 mb-1">Concluída em</label>
-              <input id="occ-concluded-at" type="datetime-local" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-            </div>
-          </div>
-        </section>
-
-        <section class="space-y-3">
-          <h4 class="text-sm font-extrabold text-slate-900">2. Identificação</h4>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label for="occ-drone" class="block text-xs font-bold uppercase text-slate-600 mb-1">Drone</label>
               <select id="occ-drone" onchange="occDroneChanged()" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
@@ -1202,15 +1175,19 @@
               <select id="occ-severity" required class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-medium focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
             </div>
           </div>
+          <p id="occ-stage-warning" role="alert" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-900">Esta etapa exige o número gerado pelo setor de patrimônio (seção 3). Sem o número, volta a etapa para “Relato preliminar do piloto” para conseguir salvar.</p>
         </section>
-
-        <section class="space-y-3">
-          <h4 class="text-sm font-extrabold text-slate-900">3. Relato preliminar do piloto</h4>
+        <section id="occ-section-2" class="scroll-mt-4 space-y-3">
+          <h4 class="text-sm font-extrabold text-slate-900">2. 1ª etapa — Relato preliminar do piloto</h4>
           <div>
             <label for="occ-pilot-report" class="block text-xs font-bold uppercase text-slate-600 mb-1">Como aconteceu (relato do piloto)</label>
             <textarea id="occ-pilot-report" rows="4" placeholder="Onde estava, o que aconteceu, colisão com árvore/galho/rede/pássaro, erro exibido ou queda sem erro…" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="occ-pilot-report-at" class="block text-xs font-bold uppercase text-slate-600 mb-1">Relato do piloto recebido em</label>
+              <input id="occ-pilot-report-at" type="datetime-local" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
             <div>
               <label for="occ-error-codes" class="block text-xs font-bold uppercase text-slate-600 mb-1">Códigos de erro exibidos</label>
               <input id="occ-error-codes" type="text" placeholder="Ex: erro de comunicação interna" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
@@ -1222,10 +1199,40 @@
           </div>
           <button type="button" onclick="occNoError()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 transition">Nenhum erro apareceu</button>
         </section>
-
-        <section class="space-y-3">
-          <h4 class="text-sm font-extrabold text-slate-900">4. Investigação da manutenção</h4>
+        <section id="occ-section-3" class="scroll-mt-4 space-y-3">
+          <h4 class="text-sm font-extrabold text-slate-900">3. 2ª etapa — Registro oficial no patrimônio</h4>
+          <p class="text-sm text-slate-600 leading-relaxed">O setor de patrimônio registra oficialmente a ocorrência e gera o número. Sem esse número, ela fica na etapa do relato preliminar.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="occ-patrimony" class="block text-xs font-bold uppercase text-slate-600 mb-1">Nº da ocorrência no patrimônio</label>
+              <input id="occ-patrimony" type="text" oninput="occStageChanged()" placeholder="Ex.: 2026/0147 — gerado pelo setor de patrimônio" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label for="occ-patrimony-by" class="block text-xs font-bold uppercase text-slate-600 mb-1">Registrado no patrimônio por</label>
+              <input id="occ-patrimony-by" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label for="occ-patrimony-at" class="block text-xs font-bold uppercase text-slate-600 mb-1">Registro no patrimônio em</label>
+              <input id="occ-patrimony-at" type="datetime-local" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
+          </div>
+        </section>
+        <section id="occ-section-4" class="scroll-mt-4 space-y-3">
+          <h4 class="text-sm font-extrabold text-slate-900">4. 3ª etapa — Manutenção: investigação, laudo e ação</h4>
+          <p class="text-sm text-slate-600 leading-relaxed">Com o número do patrimônio, a manutenção assume: avaliação física, sistema, log de voo, confronto com o relato e ação.</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="occ-maintenance-owner" class="block text-xs font-bold uppercase text-slate-600 mb-1">Responsável da manutenção</label>
+              <input id="occ-maintenance-owner" type="text" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label for="occ-investigation-at" class="block text-xs font-bold uppercase text-slate-600 mb-1">Investigação desde</label>
+              <input id="occ-investigation-at" type="datetime-local" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
+            <div>
+              <label for="occ-concluded-at" class="block text-xs font-bold uppercase text-slate-600 mb-1">Concluída em</label>
+              <input id="occ-concluded-at" type="datetime-local" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            </div>
             <div>
               <label for="occ-physical" class="block text-xs font-bold uppercase text-slate-600 mb-1">Avaliação física das peças</label>
               <textarea id="occ-physical" rows="3" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
@@ -1260,8 +1267,7 @@
             </div>
           </div>
         </section>
-
-        <section class="space-y-3">
+        <section id="occ-section-5" class="scroll-mt-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h4 class="text-sm font-extrabold text-slate-900">5. Peças danificadas e prejuízo</h4>
             <button type="button" onclick="addOccPartRow()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">+ Adicionar peça</button>
@@ -1279,8 +1285,7 @@
           </div>
           <div id="occ-totals" class="rounded-xl bg-slate-50 border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-800"></div>
         </section>
-
-        <section class="space-y-3">
+        <section id="occ-section-6" class="scroll-mt-4 space-y-3">
           <h4 class="text-sm font-extrabold text-slate-900">6. Fotos da ocorrência</h4>
           <p class="text-xs text-slate-500 leading-relaxed">Foto do drone, da queda/impacto, do local e das peças danificadas. As fotos são comprimidas antes de guardar (sem estourar a memória) e entram organizadas por categoria no laudo. Limite de 30 fotos por ocorrência, guardadas neste navegador.</p>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1298,10 +1303,9 @@
             </span>
           </div>
           <p id="occ-photo-status" role="status" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900"></p>
-          <div id="occ-photos-list" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+          <div id="occ-photos-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3"></div>
         </section>
-
-        <section class="space-y-3">
+        <section id="occ-section-7" class="scroll-mt-4 space-y-3">
           <h4 class="text-sm font-extrabold text-slate-900">7. Laudo técnico</h4>
           <div class="flex flex-wrap gap-2">
             <button type="button" onclick="generateLaudoFromForm()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">Gerar laudo dos dados</button>
@@ -1312,11 +1316,13 @@
           <textarea id="occ-report" rows="10" placeholder="Gera dos dados registrados ou escreve o laudo aqui. O que não foi informado continua como não informado." class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono focus:ring-2 focus:ring-emerald-600 focus:outline-none"></textarea>
           <p class="text-xs text-slate-500">A prévia com IA do sistema principal não roda nesta versão do navegador (sem servidor). Aqui o laudo é montado só com o que foi registrado, para revisão e assinatura do gestor.</p>
         </section>
-
         <p id="occ-error" role="alert" class="hidden rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-sm font-semibold text-red-700"></p>
-        <div class="pt-2 flex flex-wrap justify-end gap-2">
-          <button type="button" onclick="closeModal('modal-occurrence')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm">Salvar ocorrência</button>
+        <div class="sticky bottom-0 -mx-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-white px-5 pt-3 pb-1 sm:-mx-6 sm:px-6">
+          <p id="occ-footer-stage" class="text-sm font-semibold text-slate-600">Etapa: relato preliminar do piloto</p>
+          <span class="flex flex-wrap gap-2">
+            <button type="button" onclick="closeModal('modal-occurrence')" class="min-h-11 rounded-xl px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">Cancelar</button>
+            <button type="submit" class="min-h-11 rounded-xl bg-[#0F3D2E] px-5 py-2 text-sm font-bold text-white shadow-sm hover:bg-emerald-800">Salvar ocorrência</button>
+          </span>
         </div>
       </form>
     </div>
@@ -2285,12 +2291,16 @@
       const el = document.getElementById(id);
       el.classList.remove('hidden');
       el.classList.add('flex');
+      document.body.style.overflow = 'hidden';
     }
 
     function closeModal(id) {
       const el = document.getElementById(id);
       el.classList.add('hidden');
       el.classList.remove('flex');
+      const anyOpen = Array.from(document.querySelectorAll('[id^="modal-"]'))
+        .some(m => !m.classList.contains('hidden'));
+      if (!anyOpen) document.body.style.overflow = '';
     }
 
     function openConfirmModal(title, message, onConfirm) {
@@ -3406,6 +3416,8 @@
     // =========================================================================
     function renderCurrentView() {
       const main = document.getElementById('main-content');
+      // Sem login, o dashboard nem e renderizado (nada da frota no DOM).
+      if (!loadSession() || !loadAccount()) { main.innerHTML = ''; return; }
       if (currentTab === 'dashboard') main.innerHTML = renderDashboard();
       else if (currentTab === 'drones') main.innerHTML = renderDrones();
       else if (currentTab === 'batteries') main.innerHTML = renderBatteries();
@@ -3423,7 +3435,7 @@
       const opPercent = m.totalBats > 0 ? Math.round((m.healthyBatsCount / m.totalBats) * 100) : 0;
       const critPercent = 100 - opPercent;
 
-      const chartBarsHtml = appState.batteries.map(b => {
+      const chartBarsHtml = [...appState.batteries].sort((a, b) => String(a.front).localeCompare(String(b.front), 'pt-BR') || String(a.label).localeCompare(String(b.label), 'pt-BR', { numeric: true })).map(b => {
         const cls = classifyBattery(b);
         const limit = Number(b.limit) || 1500;
         const maxScale = limit * 1.35;
@@ -4308,7 +4320,7 @@
     // PARIDADE COM O SISTEMA PRINCIPAL (regra do Eliabe, 26/12/2026):
     // toda mudança feita no sistema principal entra também nesta versão do
     // repositório/link. Módulos portados: apresentação + créditos, login e
-    // sair da conta (conta local deste aparelho), dashboard só resumão,
+    // sair da conta (conta local deste aparelho), dashboard só resumo,
     // gerenciar frentes, componentes instalados com vida útil, menu de
     // Ocorrências com fluxo piloto -> patrimônio -> manutenção, fotos da
     // ocorrência organizadas no laudo, laudo A4 para salvar/imprimir em PDF,
@@ -4319,7 +4331,7 @@
     // oficial até a migração Supabase testada.
     // =========================================================================
     const PARITY_VERSION = '26/12/2026 — sincronizado com o sistema principal';
-    const brl = (n) => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const brl = (n) => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00A0/g, ' ');
     const fmtNum = (n) => (Number(n) || 0).toLocaleString('pt-BR');
     const uid = (prefix) => prefix + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
     function nowLocalInputValue() {
@@ -4535,22 +4547,37 @@
       };
     }
     function frontSummaryText(m) {
-      return m.perFront.map(f => `${f.name}: ${f.healthy}/${TARGET_BATTERIES_PER_FRONT}`).join(' • ') || 'Nenhuma frente cadastrada';
+      return m.perFront.map(f => `${f.name}: ${f.healthy} de ${TARGET_BATTERIES_PER_FRONT} saudáveis`).join(' • ') || 'Nenhuma frente cadastrada';
     }
     function updateAllBadges() {
       const m = getMetrics();
       const reqList = getConsolidatedPurchaseList();
-      const totalReqUnits = reqList.reduce((acc, i) => acc + Number(i.qty), 0);
-      const setText = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
-      setText('nav-badge-drones', m.totalDrones);
-      setText('nav-badge-bat', `${m.criticalBatsCount} Crít.`);
-      setText('nav-badge-parts', m.totalPartsSku);
-      setText('nav-badge-occ', m.openOccurrences.length);
-      setText('nav-badge-maint', m.openMaintenances.length);
-      setText('nav-badge-prev', m.alertPreventives.length);
-      setText('nav-badge-req', totalReqUnits);
-      setText('nav-badge-reports', alertsList().length);
-      setText('sidebar-meta', `Meta Frota: ${m.targetTotal} Baterias (${TARGET_BATTERIES_PER_FRONT}/Frente)`);
+      const pendingReq = reqList.filter(i => i.status !== 'Atendido');
+      const totalReqUnits = pendingReq.reduce((acc, i) => acc + Number(i.qty), 0);
+      const grounded = appState.drones.filter(d => d.status && d.status !== 'Operacional').length;
+      // Selos: um significado so — pendencias da area, sempre rotuladas.
+      // Zero pendencia = sem selo. Totais ficam dentro de cada menu.
+      const setBadge = (id, count, label) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = count > 0 ? `${count} ${label}` : '';
+        el.classList.toggle('hidden', !(count > 0));
+        const btn = el.closest('button');
+        if (btn) {
+          if (!btn.dataset.menuLabel) btn.dataset.menuLabel = btn.textContent.trim().split('\n')[0].trim();
+          btn.setAttribute('aria-label', count > 0 ? `${btn.dataset.menuLabel}: ${count} ${label}` : btn.dataset.menuLabel);
+        }
+      };
+      setBadge('nav-badge-drones', grounded + m.componentAlerts.length, 'em atenção');
+      setBadge('nav-badge-bat', m.criticalBatsCount, m.criticalBatsCount === 1 ? 'crítica' : 'críticas');
+      setBadge('nav-badge-parts', m.lowStockParts.length, 'abaixo do mínimo');
+      setBadge('nav-badge-occ', m.openOccurrences.length, m.openOccurrences.length === 1 ? 'aberta' : 'abertas');
+      setBadge('nav-badge-maint', m.openMaintenances.length, m.openMaintenances.length === 1 ? 'aberta' : 'abertas');
+      setBadge('nav-badge-prev', m.alertPreventives.length, m.alertPreventives.length === 1 ? 'alerta' : 'alertas');
+      setBadge('nav-badge-req', totalReqUnits, 'un. a comprar');
+      setBadge('nav-badge-reports', m.criticalBatsCount + m.overduePreventives.length, 'alertas');
+      const meta = document.getElementById('sidebar-meta');
+      if (meta) meta.textContent = `Meta de baterias: ${m.targetTotal} (${TARGET_BATTERIES_PER_FRONT} por frente)`;
     }
     function switchTab(tab) {
       currentTab = tab;
@@ -4591,7 +4618,7 @@
       updateAllBadges();
     }
 
-    // ---------- Dashboard só resumão (botão de ação só no menu dele) ----------
+    // ---------- Dashboard só resumo (botão de ação só no menu dele) ----------
     function renderDashboard() {
       const m = getMetrics();
       const reqList = getConsolidatedPurchaseList();
@@ -4627,16 +4654,18 @@
         const heightPct = Math.min(100, Math.round((Number(b.cycles) / maxScale) * 100));
         const limitLineBottom = Math.round((limit / maxScale) * 100);
         return `
-          <div class="flex flex-col items-center min-w-0" style="flex:1 1 40px;max-width:64px"
+          <div class="flex flex-col items-center min-w-0" style="flex:1 1 56px;max-width:76px" role="img"
+            aria-label="Bateria ${escapeHtml(b.label)}, ${escapeHtml(b.front)}: ${fmtNum(b.cycles)} de ${fmtNum(limit)} ciclos, ${cls.code === 'critical' ? 'acima do limite' : cls.code === 'warning' ? 'perto do limite' : 'segura'}"
             title="Bateria ${escapeHtml(b.label)} (${escapeHtml(b.front)}) — ${fmtNum(b.cycles)} de ${fmtNum(limit)} ciclos">
-            <div class="text-[10px] sm:text-[11px] font-mono font-bold mb-1 ${Number(b.cycles) > limit ? 'text-red-600' : 'text-slate-700'}">${fmtNum(b.cycles)}</div>
-            <div class="w-full max-w-[34px] h-36 sm:h-40 bg-slate-100 rounded-t-lg relative flex items-end overflow-hidden border border-slate-200">
-              <div class="absolute w-full border-t-2 border-dashed border-red-500/80 z-10" style="bottom:${limitLineBottom}%" title="Limite do fabricante: ${fmtNum(limit)} ciclos"></div>
+            <div class="text-[11px] font-mono font-bold mb-1 text-center leading-tight ${Number(b.cycles) > limit ? 'text-red-700' : 'text-slate-800'}">${fmtNum(b.cycles)}<span class="block text-[9px] font-semibold text-slate-500">de ${fmtNum(limit)}</span></div>
+            <div class="w-full max-w-[38px] h-36 sm:h-40 bg-slate-100 rounded-t-lg relative flex items-end overflow-hidden border-2 border-slate-300">
+              <div class="absolute w-full border-t-[3px] border-dashed border-red-600 z-10" style="bottom:${limitLineBottom}%" title="Limite do fabricante: ${fmtNum(limit)} ciclos"></div>
               <div class="w-full ${cls.barColor} transition-all duration-500 rounded-t-md" style="height:${heightPct}%;background-image:repeating-linear-gradient(to top,transparent 0,transparent 13px,rgba(255,255,255,.28) 13px,rgba(255,255,255,.28) 15px)"></div>
             </div>
             <div class="mt-1.5 text-center w-full">
-              <span class="block text-[11px] font-mono font-bold text-slate-800 truncate">${escapeHtml(b.label)}</span>
-              <span class="block text-[9px] font-bold uppercase tracking-wide text-slate-500">${escapeHtml(frontShort(b.front))}</span>
+              <span class="block text-xs font-mono font-bold text-slate-900 truncate" title="${escapeHtml(b.label)}">${escapeHtml(b.label)}</span>
+              <span class="block text-[10px] font-bold text-slate-800 truncate" title="${escapeHtml(b.front)}">${escapeHtml(b.front)}</span>
+              <span class="block text-[10px] font-bold ${cls.code === 'critical' ? 'text-red-700' : cls.code === 'warning' ? 'text-amber-700' : 'text-emerald-700'}">${cls.code === 'critical' ? 'Acima do limite' : cls.code === 'warning' ? 'Perto do limite' : 'Segura'}</span>
             </div>
           </div>`;
       }).join('');
@@ -4645,18 +4674,19 @@
           <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
               <h2 class="text-base font-bold text-slate-900">Ciclos por bateria vs. limite do fabricante</h2>
-              <p class="text-xs text-slate-500 mt-0.5">Uma célula por bateria cadastrada; a linha tracejada é o limite de ciclos de cada uma.</p>
+              <p class="text-sm text-slate-600 mt-0.5">Uma célula por bateria cadastrada, agrupada por frente; a linha tracejada é o limite de ciclos de cada uma.</p>
             </div>
-            <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-slate-800">
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span>Segura</span>
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Atenção</span>
               <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-red-600"></span>Acima do limite</span>
+              <span class="flex items-center gap-1.5"><span class="w-5 border-t-[3px] border-dashed border-red-600"></span>Limite do fabricante</span>
             </div>
           </div>
           ${appState.batteries.length === 0
             ? '<p class="text-sm text-slate-500 mt-4">Nenhuma bateria cadastrada ainda — o gráfico aparece aqui assim que houver baterias no menu Baterias &amp; Rodízio.</p>'
             : `<div class="flex flex-wrap items-end gap-x-1.5 gap-y-4 border-b border-slate-200 pb-2 mt-4">${chartBarsHtml}</div>
-               <button type="button" onclick="switchTab('batteries')" class="text-sm font-bold text-[#0F3D2E] hover:underline mt-3">Abrir Baterias &amp; Rodízio →</button>`}
+               <p class="text-sm text-slate-600 mt-3">Para cadastrar, editar ou registrar ciclo, abre o cartão Baterias acima ou o menu Baterias &amp; Rodízio.</p>`}
         </div>`;
       const card = (tab, title, badge, badgeCls, big, unit, line1, line2, extra = '') => `
         <button type="button" onclick="switchTab('${tab}')" aria-label="Abrir ${escapeHtml(title)}"
@@ -4672,7 +4702,7 @@
           ${extra}
           <span class="block text-xs text-slate-600 mt-2">${line1}</span>
           <span class="block text-xs text-slate-500 mt-0.5">${line2}</span>
-          <span class="block text-xs font-bold text-[#0F3D2E] mt-3">Abrir menu →</span>
+          <span class="block text-xs font-bold text-[#0F3D2E] mt-3">Abrir ${escapeHtml(title)} →</span>
         </button>`;
       return `
         <div class="rounded-2xl border ${status.box} p-5 shadow-sm">
@@ -4683,15 +4713,15 @@
           <p class="text-sm sm:text-base font-bold text-slate-900 mt-2">
             ${problems.length ? escapeHtml(problems.join(' • ')) + '.' : 'Nenhum alerta ativo no momento: frota, baterias, preventivas e estoque em ordem.'}
           </p>
-          <p class="text-xs text-slate-500 mt-1">Esta página é só o resumão. Cadastrar e agir fica em cada menu específico.</p>
+          <p class="text-sm text-slate-600 mt-1">Esta página é só o resumo. Cadastrar e agir fica em cada menu específico.</p>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          ${card('drones', 'Frota de Drones', `${m.opDrones}/${m.totalDrones} operacionais`, 'bg-emerald-50 text-emerald-900 border border-emerald-200',
-            m.totalDrones, 'aeronaves',
+          ${card('drones', 'Frota de Drones', `${m.opDrones} de ${m.totalDrones} operacionais`, 'bg-emerald-50 text-emerald-900 border border-emerald-200',
+            `${m.opDrones} de ${m.totalDrones}`, 'drones operacionais',
             escapeHtml(appState.drones.map(d => `${d.prefix} ${String(d.model).replace('DJI Agras ', '')}`).join(' • ') || 'Nenhum drone cadastrado'),
             `${m.componentAlerts.length} componente(s) com vida útil em alerta`)}
           ${card('batteries', 'Baterias & Rodízio', m.criticalBatsCount ? `${m.criticalBatsCount} críticas` : 'Sem críticas', m.criticalBatsCount ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-900 border border-emerald-200',
-            `${m.healthyBatsCount}/${m.targetTotal}`, 'saudáveis na meta',
+            `${m.healthyBatsCount} de ${m.targetTotal}`, 'baterias saudáveis na meta',
             escapeHtml(frontSummaryText(m)),
             `Déficit de ${m.deficitTotal} para o rodízio pleno`,
             `<span class="block w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-3"><span class="block h-full ${m.criticalBatsCount ? 'bg-red-600' : 'bg-emerald-600'}" style="width:${batteryPct}%"></span></span>`)}
@@ -5266,6 +5296,7 @@
       occFormError('');
       const photoStatus = document.getElementById('occ-photo-status');
       photoStatus.classList.add('hidden');
+      occStageChanged();
       openModal('modal-occurrence');
     }
     function occDroneChanged() {
@@ -5284,6 +5315,15 @@
       const el = document.getElementById('occ-error');
       el.textContent = msg || '';
       el.classList.toggle('hidden', !msg);
+      if (msg) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function occStageChanged() {
+      const status = document.getElementById('occ-status').value;
+      const patrimony = document.getElementById('occ-patrimony').value.trim();
+      const warning = document.getElementById('occ-stage-warning');
+      if (warning) warning.classList.toggle('hidden', !(occStageIndex(status) >= 1 && !patrimony));
+      const footer = document.getElementById('occ-footer-stage');
+      if (footer) footer.textContent = `Etapa: ${occStage(status)}`;
     }
     function addOccPartRow(part = null) {
       const wrap = document.getElementById('occ-parts-rows');
@@ -5388,7 +5428,7 @@
           return `
             <figure class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
               <button type="button" onclick="openOccFormPhotoView(${i})" aria-label="Ampliar ${escapeHtml(occPhotoLabel(i + 1, photo))}" class="block w-full">
-                <img src="${photo.dataUrl}" alt="${escapeHtml(occPhotoLabel(i + 1, photo))}" class="w-full h-32 object-cover bg-slate-50" loading="lazy" />
+                <img src="${photo.dataUrl}" alt="${escapeHtml(occPhotoLabel(i + 1, photo))}" class="h-48 w-full object-cover bg-slate-50 sm:h-32" loading="lazy" />
               </button>
               <figcaption class="p-3 space-y-2">
                 <span class="block text-[11px] font-extrabold text-slate-700">Foto ${i + 1}</span>
@@ -5513,6 +5553,14 @@
       if (!Array.isArray(appState.occurrences)) appState.occurrences = [];
       const editId = document.getElementById('occ-edit-id').value;
       const occ = collectOccurrenceForm(editId || null);
+      if (!occ.droneLabel) {
+        occFormError('Seleciona o drone da ocorrência na seção 1.');
+        return;
+      }
+      if (!occ.pilotReport && !occ.errorDescription && !occ.physicalInspection && !(occ.photos || []).length) {
+        occFormError('Registra pelo menos o relato do piloto (cola a mensagem do WhatsApp), a descrição do erro/dano ou anexa as fotos da ocorrência.');
+        return;
+      }
       if (occStageIndex(occ.status) >= 1 && !occ.patrimonyNumber) {
         occFormError('Sem o número do patrimônio, a ocorrência não sai do relato preliminar. Volta para "Relato preliminar do piloto" ou informa o número gerado pelo patrimônio.');
         return;
@@ -6056,7 +6104,7 @@
           <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
             <h2 class="text-base font-bold text-slate-900">Alertas por e-mail</h2>
             <label for="alert-recipients" class="block text-xs font-bold uppercase text-slate-600">E-mails que recebem os alertas</label>
-            <input id="alert-recipients" type="text" value="${escapeHtml(appState.alertRecipients || '')}" placeholder="gestor@agrovale.com.br, manutencao@agrovale.com.br" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
+            <input id="alert-recipients" type="text" value="${escapeHtml(appState.alertRecipients || '')}" placeholder="Ex.: nome@empresa.com.br, manutencao@empresa.com.br" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
             <p class="text-xs text-slate-500 leading-relaxed">Sem provedor de e-mail conectado, nenhum e-mail sai de verdade: os alertas detectados ficam listados abaixo, aguardando configuração.</p>
             <button type="button" onclick="saveAlertRecipients()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">Salvar e-mails de alerta</button>
           </section>
@@ -6116,7 +6164,6 @@
     // ---------- Apresentação, login e sair da conta ----------
     const ACCOUNT_KEY = 'AGROVALE_ACCOUNT_V1';
     const SESSION_KEY = 'AGROVALE_SESSION_V1';
-    let splashTimer = null;
     let splashNext = null;
     function loadAccount() {
       try { return JSON.parse(localStorage.getItem(ACCOUNT_KEY) || 'null'); } catch (e) { return null; }
@@ -6163,16 +6210,18 @@
       const nameEl = document.getElementById('sidebar-user');
       if (nameEl) nameEl.textContent = account && session ? `${account.name} • ${account.email}` : 'Gestor de frota e manutenção';
     }
-    function showSplash(durationMs, next) {
+    // Apresentacao: fundo solido, so sai no clique em "Entrar agora"
+    // (sem temporizador). Enquanto ela esta aberta, login e dashboard
+    // nao ficam renderizados atras dela.
+    function showSplash(next) {
       const splash = document.getElementById('splash');
       splashNext = next;
       splash.classList.remove('hidden');
       splash.classList.add('flex');
-      clearTimeout(splashTimer);
-      splashTimer = setTimeout(dismissSplash, durationMs);
+      const btn = document.getElementById('splash-enter');
+      if (btn) btn.focus();
     }
     function dismissSplash() {
-      clearTimeout(splashTimer);
       const splash = document.getElementById('splash');
       splash.classList.add('hidden');
       splash.classList.remove('flex');
@@ -6180,12 +6229,35 @@
       splashNext = null;
       if (next) next();
     }
+    function showApp() {
+      const app = document.getElementById('app');
+      app.style.display = 'flex';
+      app.removeAttribute('aria-hidden');
+    }
+    function hideApp() {
+      const app = document.getElementById('app');
+      app.style.display = 'none';
+      app.setAttribute('aria-hidden', 'true');
+      const main = document.getElementById('main-content');
+      if (main) main.innerHTML = '';
+      document.querySelectorAll('[id^="nav-badge-"]').forEach(el => {
+        el.textContent = '';
+        el.classList.add('hidden');
+      });
+    }
+    function enterApp() {
+      hideAuthScreen();
+      showApp();
+      updateAccountUi();
+      renderCurrentView();
+    }
     function showAuthPanel(panel) {
       document.getElementById('auth-login-form').classList.toggle('hidden', panel !== 'login');
       document.getElementById('auth-create-form').classList.toggle('hidden', panel !== 'create');
       document.getElementById('auth-forgot-panel').classList.toggle('hidden', panel !== 'forgot');
     }
     function showAuthScreen() {
+      hideApp();
       const screen = document.getElementById('auth-screen');
       screen.classList.remove('hidden');
       screen.classList.add('flex');
@@ -6217,7 +6289,7 @@
       localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
       startSession(account);
       hideAuthScreen();
-      showSplash(2000, () => { renderCurrentView(); showToast(`Conta criada. Bem-vindo, ${name}!`); });
+      showSplash(() => { enterApp(); showToast(`Conta criada. Bem-vindo, ${name}!`); });
     }
     async function submitLogin(e) {
       e.preventDefault();
@@ -6234,7 +6306,7 @@
       document.getElementById('login-password').value = '';
       startSession(account);
       hideAuthScreen();
-      showSplash(2000, () => { renderCurrentView(); showToast(`Bem-vindo de volta, ${account.name}!`); });
+      showSplash(() => { enterApp(); showToast(`Bem-vindo de volta, ${account.name}!`); });
     }
     function resetLocalAccess() {
       openConfirmModal(
@@ -6267,15 +6339,11 @@
       updateAccountUi();
       const session = loadSession();
       const account = loadAccount();
-      // Apresentação ao abrir o link; depois entra direto se a sessão
-      // estiver válida, ou cai no login/primeiro acesso.
-      showSplash(2600, () => {
-        if (session && account && session.email === account.email) {
-          hideAuthScreen();
-          renderCurrentView();
-        } else {
-          showAuthScreen();
-        }
+      // Apresentacao ao abrir o link, sozinha na tela; depois do clique,
+      // entra direto se a sessao estiver valida, ou cai no login.
+      showSplash(() => {
+        if (session && account && session.email === account.email) enterApp();
+        else showAuthScreen();
       });
     }
 
@@ -6283,8 +6351,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       applyAgrovaleLogo();
       applyVisual(loadVisual());
-      updateAllBadges();
-      renderCurrentView();
+      // Nada da frota e renderizado antes do login: sem dashboard,
+      // sem selos com numeros, sem conteudo atras da apresentacao.
+      hideApp();
       initParity();
     });
   </script>
