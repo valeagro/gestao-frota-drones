@@ -436,10 +436,10 @@
     <aside id="sidebar" class="no-print fixed lg:sticky lg:top-0 inset-y-0 left-0 z-50 h-dvh w-72 shrink-0 bg-[#0F3D2E] text-white transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col border-r border-emerald-950/80 shadow-xl lg:shadow-none">
       <div class="flex min-h-0 flex-1 flex-col">
         <!-- Cabeçalho da Marca -->
-        <div class="relative p-5 border-b border-emerald-800/60">
+        <div class="relative px-4 py-3 border-b border-emerald-800/60">
           <div class="flex justify-center">
             <img data-logo="full" alt="Logo Agrovale — Sistema de Gestão de Frota, Drone Agrícola"
-              class="logo-dark-plate w-36 h-auto object-contain" />
+              class="logo-dark-plate w-24 h-auto object-contain" />
           </div>
           <button onclick="toggleSidebar(false)" class="lg:hidden absolute top-3 right-3 p-2 rounded-lg text-emerald-200 hover:bg-emerald-800" aria-label="Fechar menu">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -447,32 +447,29 @@
         </div>
 
         <!-- Status de Sincronização Local -->
-        <div class="px-5 pt-4 pb-2">
-          <div class="bg-emerald-950/60 border border-emerald-800/70 rounded-xl p-3 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
+        <div class="px-3 pt-2.5 pb-1">
+          <div class="bg-emerald-950/60 border border-emerald-800/70 rounded-xl px-2.5 py-2 flex items-center justify-between gap-2">
+            <div class="flex min-w-0 items-center gap-2">
               <span class="relative flex h-2.5 w-2.5">
                 <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
                 <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#D97706]"></span>
               </span>
-              <div>
-                <p class="text-xs font-semibold text-white">Safra • Pulverização</p>
-                <p class="text-xs text-white/80">Dados salvos localmente</p>
-              </div>
+              <p class="truncate text-[11px] leading-tight font-semibold text-white">Safra • Pulverização <span class="font-normal text-white/75">— dados salvos localmente</span></p>
             </div>
             <span class="text-[10px] font-mono font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded border border-amber-500/30">SYNC</span>
           </div>
         </div>
 
         <!-- Menu de Navegação -->
-        <nav class="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-4" id="nav-menu" aria-label="Módulos">
-          <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md">
+        <nav class="min-h-0 flex-1 space-y-0.5 overflow-y-auto overscroll-contain px-3 py-2" id="nav-menu" aria-label="Módulos">
+          <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md">
             <span class="flex items-center gap-3">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
               Dashboard Executivo
             </span>
           </button>
 
-          <button data-tab="drones" onclick="switchTab('drones')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+          <button data-tab="drones" onclick="switchTab('drones')" class="nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
             <span class="flex items-center gap-3">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
               Frota de Drones
@@ -480,7 +477,7 @@
             <span id="nav-badge-drones" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 whitespace-nowrap hidden"></span>
           </button>
 
-          <button data-tab="batteries" onclick="switchTab('batteries')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+          <button data-tab="batteries" onclick="switchTab('batteries')" class="nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
             <span class="flex items-center gap-3">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></svg>
               Baterias &amp; Rodízio
@@ -488,7 +485,7 @@
             <span id="nav-badge-bat" class="text-[11px] font-bold whitespace-nowrap px-2 py-0.5 rounded-full bg-red-600 text-white hidden"></span>
           </button>
 
-          <button data-tab="inventory" onclick="switchTab('inventory')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+          <button data-tab="inventory" onclick="switchTab('inventory')" class="nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
             <span class="flex items-center gap-3">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
               Almoxarifado &amp; Peças
@@ -496,7 +493,7 @@
             <span id="nav-badge-parts" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 whitespace-nowrap hidden"></span>
           </button>
 
-          <button data-tab="occurrences" onclick="switchTab('occurrences')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+          <button data-tab="occurrences" onclick="switchTab('occurrences')" class="nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
             <span class="flex items-center gap-3">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
               Ocorrências
@@ -504,7 +501,7 @@
             <span id="nav-badge-occ" class="text-[11px] font-bold whitespace-nowrap px-2 py-0.5 rounded-full bg-red-600 text-white hidden"></span>
           </button>
 
-          <button data-tab="maintenance" onclick="switchTab('maintenance')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+          <button data-tab="maintenance" onclick="switchTab('maintenance')" class="nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
             <span class="flex items-center gap-3">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
               Manutenções &amp; Alertas
@@ -512,7 +509,7 @@
             <span id="nav-badge-maint" class="text-[11px] font-bold whitespace-nowrap px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 whitespace-nowrap hidden"></span>
           </button>
 
-          <button data-tab="preventive" onclick="switchTab('preventive')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+          <button data-tab="preventive" onclick="switchTab('preventive')" class="nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
             <span class="flex items-center gap-3">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 15l2 2 4-4"/></svg>
               Preventiva
@@ -520,7 +517,7 @@
             <span id="nav-badge-prev" class="text-[11px] font-bold whitespace-nowrap px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 hidden"></span>
           </button>
 
-          <button data-tab="procurement" onclick="switchTab('procurement')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+          <button data-tab="procurement" onclick="switchTab('procurement')" class="nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
             <span class="flex items-center gap-3">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
               Compras
@@ -528,7 +525,7 @@
             <span id="nav-badge-req" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-400 text-emerald-950 whitespace-nowrap hidden"></span>
           </button>
 
-          <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
+          <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all">
             <span class="flex items-center gap-3">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v18h18M8 17v-6m5 6V7m5 10v-3"/></svg>
               Relatórios e alertas
@@ -538,18 +535,19 @@
         </nav>
       </div>
 
-      <!-- Rodapé da Sidebar: visual, sair da conta e créditos -->
-      <div class="shrink-0 space-y-3 border-t border-white/15 bg-black/25 p-4">
-        <button onclick="openModal('modal-visual')" aria-label="Mudar o visual do sistema" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
-          Visual — claro / escuro e paleta
-        </button>
-        <button onclick="logout()" aria-label="Sair da conta e voltar ao login" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-2.5 text-sm font-bold text-white transition hover:bg-white/20">
-          Sair da conta
-        </button>
-        <div class="text-xs leading-relaxed text-white/85">
-          <p id="sidebar-user" class="font-semibold text-white">Gestor de frota e manutenção</p>
-          <p id="sidebar-meta" class="font-semibold text-white">Meta Frota: 20 Baterias (10/Frente)</p>
-          <p>Juazeiro - BA • Agrovale Agrícola</p>
+      <!-- Rodapé da Sidebar: visual, sair da conta e créditos (compacto p/ caber os menus sem rolagem no notebook) -->
+      <div class="shrink-0 space-y-2 border-t border-white/15 bg-black/25 p-3">
+        <div class="flex gap-2">
+          <button onclick="openModal('modal-visual')" aria-label="Mudar o visual do sistema" class="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-2 text-sm font-bold text-white transition hover:bg-white/20">
+            Visual
+          </button>
+          <button onclick="logout()" aria-label="Sair da conta e voltar ao login" class="flex min-h-10 flex-1 items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-3 py-2 text-sm font-bold text-white transition hover:bg-white/20">
+            Sair da conta
+          </button>
+        </div>
+        <div class="text-[11px] leading-snug text-white/80">
+          <p id="sidebar-user" class="truncate text-xs font-semibold text-white">Gestor de frota e manutenção</p>
+          <p><span id="sidebar-meta" class="font-semibold text-white/90">Meta Frota: 20 Baterias (10/Frente)</span> • Juazeiro - BA • Agrovale Agrícola</p>
           <p>Desenvolvido por <strong class="text-white">Eliabe Araújo</strong> • <a class="font-bold text-amber-300 underline" href="tel:+5574988066444">74 98806-6444</a></p>
         </div>
       </div>
@@ -2251,9 +2249,9 @@
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.dataset.tab === tab) {
-          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md';
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md';
         } else {
-          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all';
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all';
         }
       });
 
@@ -4584,8 +4582,8 @@
       toggleSidebar(false);
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.className = btn.dataset.tab === tab
-          ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md'
-          : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all';
+          ? 'nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md'
+          : 'nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-medium text-emerald-100/85 hover:bg-emerald-800/70 hover:text-white transition-all';
       });
       const meta = {
         dashboard: { title: 'Dashboard Executivo de Operações', crumb: '/ Dashboard Executivo' },
@@ -4627,6 +4625,10 @@
       const problems = [];
       if (m.criticalBatsCount > 0) problems.push(`${m.criticalBatsCount} bateria(s) crítica(s)`);
       if (m.deficitTotal > 0) problems.push(`faltam ${m.deficitTotal} baterias saudáveis para a meta de ${m.targetTotal}`);
+      const groundedDrones = appState.drones.filter(d => d.status && d.status !== 'Operacional' && d.status !== 'Não informado');
+      const unknownDrones = appState.drones.filter(d => !d.status || d.status === 'Não informado');
+      if (groundedDrones.length) problems.push(`${groundedDrones.length} drone(s) fora de operação (${groundedDrones.map(d => `${d.prefix}: ${d.status}`).join(', ')})`);
+      if (unknownDrones.length) problems.push(`${unknownDrones.length} drone(s) com status a confirmar no cadastro (${unknownDrones.map(d => d.prefix).join(', ')}) — sem status confirmado não conta como operacional`);
       if (m.openOccurrences.length > 0) problems.push(`${m.openOccurrences.length} ocorrência(s) em aberto${aguardandoPatrimonio ? ` (${aguardandoPatrimonio} aguardando o patrimônio)` : ''}`);
       if (m.overduePreventives.length > 0) problems.push(`${m.overduePreventives.length} preventiva(s) vencida(s)`);
       if (m.componentAlerts.length > 0) problems.push(`${m.componentAlerts.length} componente(s) perto do fim da vida útil`);
@@ -4718,8 +4720,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
           ${card('drones', 'Frota de Drones', `${m.opDrones} de ${m.totalDrones} operacionais`, 'bg-emerald-50 text-emerald-900 border border-emerald-200',
             `${m.opDrones} de ${m.totalDrones}`, 'drones operacionais',
-            escapeHtml(appState.drones.map(d => `${d.prefix} ${String(d.model).replace('DJI Agras ', '')}`).join(' • ') || 'Nenhum drone cadastrado'),
-            `${m.componentAlerts.length} componente(s) com vida útil em alerta`)}
+            (appState.drones.length
+              ? appState.drones.slice(0, 8).map(d => escapeHtml(`${d.prefix} ${String(d.model).replace('DJI Agras ', '')}: ${d.status || 'Não informado'}${!d.status || d.status === 'Não informado' ? ' (não conta como operacional)' : ''}`)).join('<br>')
+                + (appState.drones.length > 8 ? `<br>+ ${appState.drones.length - 8} outro(s) drone(s) — ver no menu Frota` : '')
+              : 'Nenhum drone cadastrado'),
+            (appState.drones.some(d => !d.status || d.status === 'Não informado')
+              ? 'Confirme o status de cada drone no menu Frota para o número refletir a operação real. '
+              : '') + `${m.componentAlerts.length} componente(s) com vida útil em alerta`)}
           ${card('batteries', 'Baterias & Rodízio', m.criticalBatsCount ? `${m.criticalBatsCount} críticas` : 'Sem críticas', m.criticalBatsCount ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-900 border border-emerald-200',
             `${m.healthyBatsCount} de ${m.targetTotal}`, 'baterias saudáveis na meta',
             escapeHtml(frontSummaryText(m)),
