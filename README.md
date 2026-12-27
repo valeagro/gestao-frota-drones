@@ -8,11 +8,11 @@ Desenvolvido por Eliabe Araújo • Contato: 74 98806-6444
 
 ## Regra de paridade
 Toda mudança feita no sistema principal entra também neste repositório,
-para o link mostrar o mesmo sistema. Última sincronização: 27/12/2026 (auditoria do link: apresentação/login sem expor o dashboard, selos rotulados, gráfico identificado, contraste e tela de ocorrência).
+para o link mostrar o mesmo sistema. Última sincronização: 27/12/2026 (gráfico de ciclos das baterias logo abaixo do resumo escrito, no topo do dashboard; logo sem fundo branco — versão clara direto sobre o verde da sidebar e emblema sem placa no topo).
 
 ## O que tem neste pacote
 - index.html — O SISTEMA DE VERDADE (não é página de espera), com os
-  mesmos menus do sistema principal: Dashboard Executivo (resumo + gráfico de células dos ciclos das baterias),
+  mesmos menus do sistema principal: Dashboard Executivo (resumo escrito + gráfico de células dos ciclos das baterias logo abaixo dele, no topo, e os cartões por área depois),
   Frota de Drones (foto por modelo + componentes instalados com vida
   útil e histórico de troca), Baterias & Rodízio (registro por foto com
   leitura automática OCR e compressão anti-memória), Almoxarifado &
