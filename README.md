@@ -12,7 +12,7 @@ para o link mostrar o mesmo sistema. Última sincronização: 26/12/2026.
 
 ## O que tem neste pacote
 - index.html — O SISTEMA DE VERDADE (não é página de espera), com os
-  mesmos menus do sistema principal: Dashboard Executivo (só resumão),
+  mesmos menus do sistema principal: Dashboard Executivo (resumão + gráfico de células dos ciclos das baterias),
   Frota de Drones (foto por modelo + componentes instalados com vida
   útil e histórico de troca), Baterias & Rodízio (registro por foto com
   leitura automática OCR e compressão anti-memória), Almoxarifado &

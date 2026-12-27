@@ -4610,6 +4610,54 @@
           ? { label: 'Atenção', cls: 'bg-[#D97706] text-white', box: 'border-amber-300 bg-amber-50' }
           : { label: 'Em ordem', cls: 'bg-emerald-700 text-white', box: 'border-emerald-300 bg-emerald-50' };
       const batteryPct = m.targetTotal > 0 ? Math.min(100, Math.round((m.healthyBatsCount / m.targetTotal) * 100)) : 0;
+      // Grafico de celulas dos ciclos das baterias (o do codigo original,
+      // que saiu quando o dashboard virou so resumao): uma celula por
+      // bateria, ciclos no topo, linha tracejada do limite do fabricante,
+      // etiqueta e frente embaixo.
+      const frontShort = (front) => {
+        const f = String(front || '').trim();
+        const num = (f.match(/(\d+)\s*$/) || [])[1];
+        if (/^frente\b/i.test(f) && num) return 'F' + num;
+        return f.slice(0, 4).toUpperCase() || '—';
+      };
+      const chartBarsHtml = appState.batteries.map(b => {
+        const cls = classifyBattery(b);
+        const limit = Number(b.limit) || 1500;
+        const maxScale = limit * 1.35;
+        const heightPct = Math.min(100, Math.round((Number(b.cycles) / maxScale) * 100));
+        const limitLineBottom = Math.round((limit / maxScale) * 100);
+        return `
+          <div class="flex flex-col items-center min-w-0" style="flex:1 1 40px;max-width:64px"
+            title="Bateria ${escapeHtml(b.label)} (${escapeHtml(b.front)}) — ${fmtNum(b.cycles)} de ${fmtNum(limit)} ciclos">
+            <div class="text-[10px] sm:text-[11px] font-mono font-bold mb-1 ${Number(b.cycles) > limit ? 'text-red-600' : 'text-slate-700'}">${fmtNum(b.cycles)}</div>
+            <div class="w-full max-w-[34px] h-36 sm:h-40 bg-slate-100 rounded-t-lg relative flex items-end overflow-hidden border border-slate-200">
+              <div class="absolute w-full border-t-2 border-dashed border-red-500/80 z-10" style="bottom:${limitLineBottom}%" title="Limite do fabricante: ${fmtNum(limit)} ciclos"></div>
+              <div class="w-full ${cls.barColor} transition-all duration-500 rounded-t-md" style="height:${heightPct}%;background-image:repeating-linear-gradient(to top,transparent 0,transparent 13px,rgba(255,255,255,.28) 13px,rgba(255,255,255,.28) 15px)"></div>
+            </div>
+            <div class="mt-1.5 text-center w-full">
+              <span class="block text-[11px] font-mono font-bold text-slate-800 truncate">${escapeHtml(b.label)}</span>
+              <span class="block text-[9px] font-bold uppercase tracking-wide text-slate-500">${escapeHtml(frontShort(b.front))}</span>
+            </div>
+          </div>`;
+      }).join('');
+      const batteryChartHtml = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm mt-5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Ciclos por bateria vs. limite do fabricante</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Uma célula por bateria cadastrada; a linha tracejada é o limite de ciclos de cada uma.</p>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] font-semibold text-slate-500">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span>Segura</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Atenção</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-red-600"></span>Acima do limite</span>
+            </div>
+          </div>
+          ${appState.batteries.length === 0
+            ? '<p class="text-sm text-slate-500 mt-4">Nenhuma bateria cadastrada ainda — o gráfico aparece aqui assim que houver baterias no menu Baterias &amp; Rodízio.</p>'
+            : `<div class="flex flex-wrap items-end gap-x-1.5 gap-y-4 border-b border-slate-200 pb-2 mt-4">${chartBarsHtml}</div>
+               <button type="button" onclick="switchTab('batteries')" class="text-sm font-bold text-[#0F3D2E] hover:underline mt-3">Abrir Baterias &amp; Rodízio →</button>`}
+        </div>`;
       const card = (tab, title, badge, badgeCls, big, unit, line1, line2, extra = '') => `
         <button type="button" onclick="switchTab('${tab}')" aria-label="Abrir ${escapeHtml(title)}"
           class="text-left bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-emerald-300 transition">
@@ -4671,7 +4719,8 @@
             alertsList().length, 'alertas detectados',
             'Relatório por área com CSV e envio por WhatsApp',
             'Backup, limpar dados e conta ficam neste menu')}
-        </div>`;
+        </div>
+        ${batteryChartHtml}`;
     }
 
     // ---------- Componentes instalados por drone ----------
