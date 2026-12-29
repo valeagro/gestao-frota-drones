@@ -353,8 +353,14 @@
       <div id="auth-forgot-panel" class="mt-6 hidden space-y-4">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">Esqueci minha senha</h2>
-          <p class="mt-1 text-sm leading-relaxed text-slate-500">Nesta versão do navegador ainda não há envio de e-mail conectado, então o código de redefinição não sai por e-mail. Se perdeu a senha, redefine o acesso <strong>neste aparelho</strong>: os dados da frota ficam, só a conta de acesso é recriada.</p>
+          <p class="mt-1 text-sm leading-relaxed text-slate-500">Informe o e-mail da conta. Enviaremos um link de recuperação para esse e-mail; o link volta para esta página para você criar a nova senha.</p>
         </div>
+        <div>
+          <label for="forgot-email" class="mb-1 block text-xs font-bold uppercase text-slate-600">E-mail da conta</label>
+          <input id="forgot-email" type="email" autocomplete="email" placeholder="Ex.: nome@empresa.com.br" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <p id="forgot-message" role="status" class="hidden rounded-xl border px-4 py-3 text-sm font-semibold"></p>
+        <button type="button" onclick="requestPasswordRecoveryEmail()" class="w-full rounded-xl bg-[#0F3D2E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">Enviar e-mail de recuperação</button>
         <button type="button" onclick="resetLocalAccess()" class="w-full rounded-xl bg-[#D97706] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-amber-700">Redefinir acesso neste aparelho</button>
         <button type="button" onclick="showAuthPanel('login')" class="text-sm font-bold text-[#0F3D2E] hover:underline">Voltar para o login</button>
       </div>
@@ -6567,6 +6573,37 @@
       startSession(account);
       hideAuthScreen();
       showSplash(() => { enterApp(); showToast(`Bem-vindo de volta, ${account.name}!`); });
+    }
+
+    // Recuperação de senha via Supabase Auth (chave pública anon apenas).
+    // A URL/chave vêm da configuração salva pelo administrador; nenhuma
+    // chave secreta/service_role é usada ou embutida aqui.
+    function supabasePublicConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem('agrovale-supabase-config') || 'null');
+        if (cfg && cfg.url && cfg.anonKey) return cfg;
+      } catch (e) {}
+      return null;
+    }
+    async function requestPasswordRecoveryEmail() {
+      const email = document.getElementById('forgot-email').value.trim().toLowerCase();
+      const msg = document.getElementById('forgot-message');
+      const show = (text, ok) => { msg.textContent = text; msg.className = 'rounded-xl border px-4 py-3 text-sm font-semibold ' + (ok ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-red-200 bg-red-50 text-red-700'); };
+      if (!email) { show('Informe o e-mail da conta.', false); return; }
+      const cfg = supabasePublicConfig();
+      if (!cfg) { show('Recuperação por e-mail ainda não configurada neste aparelho (falta URL/chave pública do Supabase). Use a redefinição local abaixo ou peça ao administrador.', false); return; }
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const res = await fetch(cfg.url.replace(/\/$/, '') + '/auth/v1/recover?redirect_to=' + encodeURIComponent(redirectTo), {
+          method: 'POST',
+          headers: { 'apikey': cfg.anonKey, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        show('Se esse e-mail tiver conta, o link de recuperação foi enviado. Confira a caixa de entrada e o spam.', true);
+      } catch (e) {
+        show('Não foi possível enviar agora. Confira a conexão e tente de novo.', false);
+      }
     }
     function resetLocalAccess() {
       openConfirmModal(
