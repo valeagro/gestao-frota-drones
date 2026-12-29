@@ -6576,14 +6576,19 @@
     }
 
     // Recuperação de senha via Supabase Auth (chave pública anon apenas).
-    // A URL/chave vêm da configuração salva pelo administrador; nenhuma
-    // chave secreta/service_role é usada ou embutida aqui.
+    // Configuração padrão embutida (projeto gestao-frota-drones); a
+    // configuração salva pelo administrador neste aparelho tem prioridade.
+    // Nenhuma chave secreta/service_role é usada ou embutida aqui.
+    const SUPABASE_DEFAULT_CONFIG = {
+      url: 'https://ufkqsjtbfpryeucdhlhz.supabase.co',
+      anonKey: 'sb_publishable_r9eBXW0ezGNxVeb27V8HeQ_pBBr2cKo'
+    };
     function supabasePublicConfig() {
       try {
         const cfg = JSON.parse(localStorage.getItem('agrovale-supabase-config') || 'null');
         if (cfg && cfg.url && cfg.anonKey) return cfg;
       } catch (e) {}
-      return null;
+      return SUPABASE_DEFAULT_CONFIG;
     }
     async function requestPasswordRecoveryEmail() {
       const email = document.getElementById('forgot-email').value.trim().toLowerCase();
