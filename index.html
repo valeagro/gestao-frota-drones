@@ -365,6 +365,26 @@
         <button type="button" onclick="showAuthPanel('login')" class="text-sm font-bold text-[#0F3D2E] hover:underline">Voltar para o login</button>
       </div>
 
+
+      <form id="auth-reset-form" class="mt-6 hidden space-y-4" onsubmit="submitPasswordReset(event)">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Redefinir senha</h2>
+          <p class="mt-1 text-sm text-slate-500">Você chegou pelo link de recuperação do e-mail. Crie a nova senha abaixo — não é um cadastro novo.</p>
+        </div>
+        <div>
+          <label for="reset-password" class="mb-1 block text-xs font-bold uppercase text-slate-600">Nova senha</label>
+          <input id="reset-password" type="password" autocomplete="new-password" required minlength="6" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <div>
+          <label for="reset-password2" class="mb-1 block text-xs font-bold uppercase text-slate-600">Confirmar nova senha</label>
+          <input id="reset-password2" type="password" autocomplete="new-password" required minlength="6" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+        </div>
+        <p id="reset-error" role="alert" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"></p>
+        <p id="reset-message" role="status" class="hidden rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800"></p>
+        <button type="submit" class="w-full rounded-xl bg-[#0F3D2E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">Salvar nova senha e entrar</button>
+        <button type="button" onclick="showAuthPanel('forgot')" class="text-sm font-bold text-[#0F3D2E] hover:underline">Pedir novo link de recuperação</button>
+      </form>
+
       <div class="mt-6 flex justify-center">
         <button type="button" onclick="openModal('modal-visual')" aria-label="Mudar o visual do sistema" class="min-h-11 rounded-full border border-emerald-900/30 bg-white px-4 py-2 text-sm font-bold text-[#0F3D2E]">Visual — claro / escuro e paleta</button>
       </div>
@@ -6521,13 +6541,14 @@
       document.getElementById('auth-login-form').classList.toggle('hidden', panel !== 'login');
       document.getElementById('auth-create-form').classList.toggle('hidden', panel !== 'create');
       document.getElementById('auth-forgot-panel').classList.toggle('hidden', panel !== 'forgot');
+      const resetForm=document.getElementById('auth-reset-form'); if(resetForm) resetForm.classList.toggle('hidden', panel !== 'reset');
     }
-    function showAuthScreen() {
+    function showAuthScreen(panelOverride) {
       hideApp();
       const screen = document.getElementById('auth-screen');
       screen.classList.remove('hidden');
       screen.classList.add('flex');
-      showAuthPanel(loadAccount() ? 'login' : 'create');
+      showAuthPanel(panelOverride || (loadAccount() ? 'login' : 'create'));
     }
     function hideAuthScreen() {
       const screen = document.getElementById('auth-screen');
@@ -6610,6 +6631,110 @@
         show('Não foi possível enviar agora. Confira a conexão e tente de novo.', false);
       }
     }
+
+    // Link de recuperação/invite do Supabase: abre DIRETO a tela
+    // "Redefinir senha", nunca cadastro/login. Hash é lido antes do
+    // roteamento de sessão/cadastro em initParity().
+    let recoveryAccessToken = '';
+    function parseRecoveryLink() {
+      const hash = new URLSearchParams((window.location.hash || '').replace(/^#/, ''));
+      const query = new URLSearchParams(window.location.search || '');
+      const get = k => hash.get(k) || query.get(k) || '';
+      const type = get('type');
+      const error = get('error_description') || get('error');
+      const token = get('access_token');
+      const code = get('code');
+      if (error && (type === 'recovery' || token || code || get('error_code'))) {
+        return { kind: 'expired', message: 'Este link de recuperação expirou ou já foi usado. Peça um novo link abaixo.' };
+      }
+      if (token && (type === 'recovery' || type === 'invite' || type === 'signup')) {
+        return { kind: 'token', token };
+      }
+      if (code) return { kind: 'code', code };
+      return null;
+    }
+    function cleanRecoveryUrl() {
+      try { history.replaceState(null, '', window.location.origin + window.location.pathname); } catch (e) {}
+    }
+    async function exchangeRecoveryCode(code) {
+      const cfg = supabasePublicConfig();
+      const verifier = localStorage.getItem('agrovale-pkce-code-verifier') || '';
+      if (!verifier) throw new Error('sem verificador PKCE');
+      const res = await fetch(cfg.url.replace(/\/$/, '') + '/auth/v1/token?grant_type=pkce', {
+        method: 'POST',
+        headers: { 'apikey': cfg.anonKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ auth_code: code, code_verifier: verifier })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      if (!data.access_token) throw new Error('sem token');
+      return data.access_token;
+    }
+    async function handleRecoveryLink() {
+      const parsed = parseRecoveryLink();
+      if (!parsed) return false;
+      hideApp();
+      const splash = document.getElementById('splash');
+      if (splash) { splash.classList.add('hidden'); splash.classList.remove('flex'); }
+      if (parsed.kind === 'expired') {
+        cleanRecoveryUrl();
+        showAuthScreen('forgot');
+        const msg = document.getElementById('forgot-message');
+        if (msg) { msg.textContent = parsed.message; msg.className = 'rounded-xl border px-4 py-3 text-sm font-semibold border-red-200 bg-red-50 text-red-700'; }
+        return true;
+      }
+      try {
+        recoveryAccessToken = parsed.kind === 'token' ? parsed.token : await exchangeRecoveryCode(parsed.code);
+      } catch (e) {
+        cleanRecoveryUrl();
+        showAuthScreen('forgot');
+        const msg = document.getElementById('forgot-message');
+        if (msg) { msg.textContent = 'Este link de recuperação expirou ou já foi usado. Peça um novo link abaixo.'; msg.className = 'rounded-xl border px-4 py-3 text-sm font-semibold border-red-200 bg-red-50 text-red-700'; }
+        return true;
+      }
+      cleanRecoveryUrl();
+      showAuthScreen('reset');
+      const first = document.getElementById('reset-password');
+      if (first) first.focus();
+      return true;
+    }
+    async function submitPasswordReset(e) {
+      e.preventDefault();
+      const password = document.getElementById('reset-password').value;
+      const password2 = document.getElementById('reset-password2').value;
+      if (!recoveryAccessToken) { authError('reset-error', 'Link de recuperação inválido ou expirado. Peça um novo link.'); return; }
+      if (password.length < 6) { authError('reset-error', 'A nova senha precisa de pelo menos 6 caracteres.'); return; }
+      if (password !== password2) { authError('reset-error', 'As senhas não conferem. Digita a mesma senha nos dois campos.'); return; }
+      authError('reset-error', '');
+      const cfg = supabasePublicConfig();
+      try {
+        const res = await fetch(cfg.url.replace(/\/$/, '') + '/auth/v1/user', {
+          method: 'PUT',
+          headers: { 'apikey': cfg.anonKey, 'Authorization': 'Bearer ' + recoveryAccessToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const user = await res.json().catch(() => ({}));
+        const email = (user.email || '').toLowerCase();
+        // Sincroniza a conta local deste aparelho com a nova senha,
+        // para o login seguinte não cair em cadastro de novo.
+        if (email) {
+          const existing = loadAccount();
+          const name = (user.user_metadata && (user.user_metadata.name || user.user_metadata.full_name)) || (existing && existing.email === email ? existing.name : email.split('@')[0]);
+          const salt = makeSalt();
+          const account = { name, email, salt, hash: await hashPassword(password, salt), createdAt: (existing && existing.createdAt) || nowLocalInputValue() };
+          localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
+          startSession(account);
+        }
+        recoveryAccessToken = '';
+        document.getElementById('reset-password').value = '';
+        document.getElementById('reset-password2').value = '';
+        hideAuthScreen();
+        showSplash(() => { enterApp(); showToast('Senha redefinida. Bem-vindo de volta!'); });
+      } catch (err) {
+        authError('reset-error', 'Não foi possível redefinir agora. O link pode ter expirado — peça um novo link de recuperação.');
+      }
+    }
     function resetLocalAccess() {
       openConfirmModal(
         'Redefinir acesso neste aparelho?',
@@ -6639,7 +6764,8 @@
         }
       );
     }
-    function initParity() {
+    async function initParity() {
+      if (await handleRecoveryLink()) { loadSidebarCollapsed(); populateAllFrontSelects(); updateAccountUi(); return; }
       loadSidebarCollapsed();
       populateAllFrontSelects();
       updateAccountUi();
