@@ -108,6 +108,11 @@
     .hamburger-bars span { display: block; width: 14px; height: 2px; background: #000000; }
     @media (max-width: 1023.98px) {
       #sidebar.sidebar-collapsed .sidebar-close { position: static; display: block; margin: .25rem auto 0; }
+      /* Selos num lugar so: no celular eles ficam na barra inferior;
+         na gaveta nao se repetem. No notebook, a barra lateral e o
+         lugar dos selos. */
+      #sidebar [id^="nav-badge-"]:not(.hidden),
+      #sidebar.sidebar-collapsed [id^="nav-badge-"]:not(.hidden) { display: none !important; }
     }
     @media (prefers-reduced-motion: reduce) {
       #sidebar, .hamburger-button { transition: none; }
@@ -695,9 +700,6 @@
       <!-- Cabeçalho Superior -->
       <header class="no-print sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
         <div class="flex items-center gap-3">
-          <button onclick="toggleSidebar(true)" class="hamburger-button hamburger-button-small lg:hidden" aria-label="Abrir menu">
-            <span class="hamburger-bars" aria-hidden="true"><span></span><span></span><span></span></span>
-          </button>
           <span class="flex shrink-0 items-center justify-center">
             <img data-logo="emblem" alt="Emblema Agrovale — drone agrícola"
               class="emblem-light-mode h-11 w-16 shrink-0 object-contain" />
@@ -716,13 +718,60 @@
       </header>
 
       <!-- Container de Notificações (Toast) -->
-      <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+      <div id="toast-container" class="fixed bottom-24 lg:bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
       <!-- Área Dinâmica Principal -->
-      <main id="main-content" class="flex-1 p-4 sm:p-8 max-w-[1600px] w-full mx-auto space-y-6">
+      <main id="main-content" class="flex-1 p-4 pb-28 sm:p-8 sm:pb-28 lg:pb-8 max-w-[1600px] w-full mx-auto space-y-6">
         <!-- Renderizado dinamicamente via JavaScript -->
       </main>
     </div>
+    <!-- Barra inferior (celular): 5 itens so. Os selos de pendencia do
+         celular ficam so aqui; Menu abre a gaveta com os demais modulos,
+         Visual e Sair da conta. -->
+    <nav id="bottom-nav" class="no-print fixed inset-x-0 bottom-0 z-30 border-t border-black/30 bg-[#0F3D2E] lg:hidden" aria-label="Módulos"
+      style="padding-bottom: env(safe-area-inset-bottom, 0px)">
+      <div class="grid grid-cols-5 px-1">
+        <button type="button" data-bottom-tab="dashboard" onclick="switchTab('dashboard')" aria-label="Início"
+          class="relative flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] font-bold text-white">
+          <span data-bottom-pill class="relative flex h-8 w-12 items-center justify-center rounded-full bg-emerald-600 shadow-md">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          </span>
+          Início
+        </button>
+        <button type="button" data-bottom-tab="drones" onclick="switchTab('drones')" aria-label="Frota"
+          class="relative flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] font-medium text-emerald-100/85">
+          <span data-bottom-pill class="relative flex h-8 w-12 items-center justify-center rounded-full">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+            <span id="bottom-badge-drones" aria-hidden="true" class="absolute -top-1 -right-0.5 hidden h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold bg-amber-400 text-slate-950"></span>
+          </span>
+          Frota
+        </button>
+        <button type="button" data-bottom-tab="batteries" onclick="switchTab('batteries')" aria-label="Baterias"
+          class="relative flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] font-medium text-emerald-100/85">
+          <span data-bottom-pill class="relative flex h-8 w-12 items-center justify-center rounded-full">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></svg>
+            <span id="bottom-badge-bat" aria-hidden="true" class="absolute -top-1 -right-0.5 hidden h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold bg-red-600 text-white"></span>
+          </span>
+          Baterias
+        </button>
+        <button type="button" data-bottom-tab="occurrences" onclick="switchTab('occurrences')" aria-label="Ocorrências"
+          class="relative flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] font-medium text-emerald-100/85">
+          <span data-bottom-pill class="relative flex h-8 w-12 items-center justify-center rounded-full">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+            <span id="bottom-badge-occ" aria-hidden="true" class="absolute -top-1 -right-0.5 hidden h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold bg-red-600 text-white"></span>
+          </span>
+          Ocorrências
+        </button>
+        <button type="button" data-bottom-menu onclick="toggleSidebar(true)" aria-label="Menu — demais módulos, Visual e Sair da conta"
+          class="relative flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] font-medium text-emerald-100/85">
+          <span data-bottom-pill class="relative flex h-8 w-12 items-center justify-center rounded-full">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            <span id="bottom-badge-menu" aria-hidden="true" class="absolute -top-1 -right-0.5 hidden h-4 min-w-4 items-center justify-center rounded-full px-1 text-[9px] font-bold bg-amber-400 text-slate-950"></span>
+          </span>
+          Menu
+        </button>
+      </div>
+    </nav>
   </div>
 
 
@@ -2462,6 +2511,24 @@
       applySidebarCollapsed(raw === '1');
     }
 
+    // Barra inferior do celular (5 itens): destaca o item atual; quando o
+    // menu aberto e um dos da gaveta, quem acende e o Menu.
+    function updateBottomNav(tab) {
+      const inDrawer = ['inventory', 'maintenance', 'preventive', 'procurement', 'reports'].includes(tab);
+      document.querySelectorAll('[data-bottom-tab]').forEach(btn => {
+        const active = btn.dataset.bottomTab === tab;
+        btn.className = 'relative flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] ' + (active ? 'font-bold text-white' : 'font-medium text-emerald-100/85');
+        if (active) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+        const pill = btn.querySelector('[data-bottom-pill]');
+        if (pill) pill.className = 'relative flex h-8 w-12 items-center justify-center rounded-full' + (active ? ' bg-emerald-600 shadow-md' : '');
+      });
+      const menuBtn = document.querySelector('[data-bottom-menu]');
+      if (menuBtn) {
+        menuBtn.className = 'relative flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 py-2 text-[11px] ' + (inDrawer ? 'font-bold text-white' : 'font-medium text-emerald-100/85');
+        const pill = menuBtn.querySelector('[data-bottom-pill]');
+        if (pill) pill.className = 'relative flex h-8 w-12 items-center justify-center rounded-full' + (inDrawer ? ' bg-emerald-600 shadow-md' : '');
+      }
+    }
     function toggleSidebar(open) {
       const sidebar = document.getElementById('sidebar');
       const backdrop = document.getElementById('mobile-backdrop');
@@ -2476,7 +2543,9 @@
 
     function switchTab(tab) {
       currentTab = tab;
+      dashboardAlertsExpanded = false;
       toggleSidebar(false);
+      updateBottomNav(tab);
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         if (btn.dataset.tab === tab) {
@@ -4812,10 +4881,40 @@
       setBadge('nav-badge-prev', m.alertPreventives.length, m.alertPreventives.length === 1 ? 'alerta' : 'alertas');
       setBadge('nav-badge-req', totalReqUnits, 'un. a comprar');
       setBadge('nav-badge-reports', m.criticalBatsCount + m.overduePreventives.length, 'alertas');
+      // Celular: os selos ficam so na barra inferior (a gaveta nao repete).
+      const setBottomBadge = (id, count, label, suffix) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = count > 0 ? count : '';
+        el.classList.toggle('hidden', !(count > 0));
+        el.classList.toggle('flex', count > 0);
+        const btn = el.closest('button');
+        if (btn) btn.setAttribute('aria-label', count > 0 ? `${label}: ${count} ${suffix}` : label);
+      };
+      setBottomBadge('bottom-badge-drones', grounded + m.componentAlerts.length, 'Frota', 'em atenção');
+      setBottomBadge('bottom-badge-bat', m.criticalBatsCount, 'Baterias', m.criticalBatsCount === 1 ? 'crítica' : 'críticas');
+      setBottomBadge('bottom-badge-occ', m.openOccurrences.length, 'Ocorrências', m.openOccurrences.length === 1 ? 'aberta' : 'abertas');
+      // Selo agregado do Menu: pendencias dos modulos da gaveta (estoque,
+      // manutencoes, preventiva e requisicoes), p/ nenhuma ficar sem selo.
+      const menuCount = m.lowStockParts.length + m.openMaintenances.length + m.alertPreventives.length + pendingReq.length;
+      const menuBadge = document.getElementById('bottom-badge-menu');
+      if (menuBadge) {
+        menuBadge.textContent = menuCount > 0 ? menuCount : '';
+        menuBadge.classList.toggle('hidden', !(menuCount > 0));
+        menuBadge.classList.toggle('flex', menuCount > 0);
+        menuBadge.className = menuBadge.className.replace(/bg-(red-600|amber-400) text-(white|slate-950)/,
+          m.overduePreventives.length > 0 ? 'bg-red-600 text-white' : 'bg-amber-400 text-slate-950');
+        const menuBtn = menuBadge.closest('button');
+        if (menuBtn) menuBtn.setAttribute('aria-label', menuCount > 0
+          ? `Menu — demais módulos, Visual e Sair da conta. ${menuCount} pendência(s) nos módulos do menu`
+          : 'Menu — demais módulos, Visual e Sair da conta');
+      }
     }
     function switchTab(tab) {
       currentTab = tab;
+      dashboardAlertsExpanded = false;
       toggleSidebar(false);
+      updateBottomNav(tab);
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.className = btn.dataset.tab === tab
           ? 'nav-btn w-full flex items-center justify-between px-3 py-2 lg:py-1.5 lg:min-h-9 rounded-lg text-sm font-semibold transition-all bg-emerald-600 text-white shadow-md'
@@ -4853,27 +4952,69 @@
     }
 
     // ---------- Dashboard só resumo (botão de ação só no menu dele) ----------
+    // Alerta da home: 3 itens clicaveis (criticos primeiro) e o resto
+    // atras do "+N outros" expansivel. Estado so da tela inicial.
+    var dashboardAlertsExpanded = false;
+    function toggleDashboardAlerts() {
+      dashboardAlertsExpanded = !dashboardAlertsExpanded;
+      renderCurrentView();
+    }
     function renderDashboard() {
       const m = getMetrics();
       const reqList = getConsolidatedPurchaseList();
-      const reqUnits = reqList.reduce((acc, i) => acc + Number(i.qty), 0);
+      const pendingReq = reqList.filter(i => i.status !== 'Atendido');
+      const reqUnits = pendingReq.reduce((acc, i) => acc + Number(i.qty), 0);
+      const urgentReq = pendingReq.filter(i => i.priority === 'Urgente').length;
       const aguardandoPatrimonio = m.openOccurrences.filter(o => occStage(o.status) === 'Relato preliminar do piloto').length;
-      const problems = [];
-      if (m.criticalBatsCount > 0) problems.push(`${m.criticalBatsCount} bateria(s) crítica(s)`);
-      if (m.deficitTotal > 0) problems.push(`faltam ${m.deficitTotal} baterias saudáveis para a meta de ${m.targetTotal}`);
       const groundedDrones = appState.drones.filter(d => d.status && d.status !== 'Operacional' && d.status !== 'Não informado');
       const unknownDrones = appState.drones.filter(d => !d.status || d.status === 'Não informado');
-      if (groundedDrones.length) problems.push(`${groundedDrones.length} drone(s) fora de operação (${groundedDrones.map(d => `${d.prefix}: ${d.status}`).join(', ')})`);
-      if (unknownDrones.length) problems.push(`${unknownDrones.length} drone(s) com status a confirmar no cadastro (${unknownDrones.map(d => d.prefix).join(', ')}) — sem status confirmado não conta como operacional`);
-      if (m.openOccurrences.length > 0) problems.push(`${m.openOccurrences.length} ocorrência(s) em aberto${aguardandoPatrimonio ? ` (${aguardandoPatrimonio} aguardando o patrimônio)` : ''}`);
-      if (m.overduePreventives.length > 0) problems.push(`${m.overduePreventives.length} preventiva(s) vencida(s)`);
-      if (m.componentAlerts.length > 0) problems.push(`${m.componentAlerts.length} componente(s) perto do fim da vida útil`);
-      if (m.lowStockParts.length > 0) problems.push(`${m.lowStockParts.length} peça(s) abaixo do estoque mínimo`);
-      const status = (m.criticalBatsCount > 0 || m.overduePreventives.length > 0 || m.criticalOccurrences.length > 0)
-        ? { label: 'Crítico', cls: 'bg-red-600 text-white', box: 'border-red-300 bg-red-50' }
-        : problems.length > 0
-          ? { label: 'Atenção', cls: 'bg-[#D97706] text-white', box: 'border-amber-300 bg-amber-50' }
-          : { label: 'Em ordem', cls: 'bg-emerald-700 text-white', box: 'border-emerald-300 bg-emerald-50' };
+      const criticalMaint = m.openMaintenances.filter(x => x.severity === 'Crítica').length;
+      const componentCritical = m.componentAlerts.filter(x => x.life.level === 'vencido').length;
+      const warningBats = appState.batteries.filter(b => classifyBattery(b).code === 'warning').length;
+      const totalHours = appState.drones.reduce((acc, d) => acc + (Number(d.hours) || 0), 0);
+      const totalHectares = appState.drones.reduce((acc, d) => acc + (Number(d.hectares) || 0), 0);
+      const alertItems = [];
+      if (m.criticalBatsCount > 0) alertItems.push({ level: 'critical', tab: 'batteries', text: `${m.criticalBatsCount} bateria(s) acima do limite de ciclos${m.deficitTotal > 0 ? ` • faltam ${m.deficitTotal} para a meta de ${m.targetTotal}` : ''}` });
+      if (m.criticalOccurrences.length > 0) alertItems.push({ level: 'critical', tab: 'occurrences', text: `${m.criticalOccurrences.length} ocorrência(s) crítica(s) em aberto${aguardandoPatrimonio ? ` • ${aguardandoPatrimonio} aguardando o patrimônio` : ''}` });
+      if (criticalMaint > 0) alertItems.push({ level: 'critical', tab: 'maintenance', text: `${criticalMaint} manutenção(ões) crítica(s) aberta(s)` });
+      if (m.overduePreventives.length > 0) alertItems.push({ level: 'critical', tab: 'preventive', text: `${m.overduePreventives.length} preventiva(s) vencida(s)` });
+      if (componentCritical > 0) alertItems.push({ level: 'critical', tab: 'drones', text: `${componentCritical} componente(s) com vida útil vencida (100%+)` });
+      if (urgentReq > 0) alertItems.push({ level: 'critical', tab: 'procurement', text: `${urgentReq} requisição(ões) de compra urgente(s)` });
+      if (!m.criticalBatsCount && m.deficitTotal > 0) alertItems.push({ level: 'warning', tab: 'batteries', text: `Faltam ${m.deficitTotal} baterias saudáveis para a meta de ${m.targetTotal}` });
+      if (!m.criticalOccurrences.length && m.openOccurrences.length > 0) alertItems.push({ level: 'warning', tab: 'occurrences', text: `${m.openOccurrences.length} ocorrência(s) em aberto${aguardandoPatrimonio ? ` • ${aguardandoPatrimonio} aguardando o patrimônio` : ''}` });
+      if (!criticalMaint && m.openMaintenances.length > 0) alertItems.push({ level: 'warning', tab: 'maintenance', text: `${m.openMaintenances.length} manutenção(ões) aberta(s)` });
+      if (m.upcomingPreventives.length > 0) alertItems.push({ level: 'warning', tab: 'preventive', text: `${m.upcomingPreventives.length} preventiva(s) próxima(s) do vencimento` });
+      if (groundedDrones.length) alertItems.push({ level: 'warning', tab: 'drones', text: `${groundedDrones.length} drone(s) fora de operação` });
+      if (unknownDrones.length) alertItems.push({ level: 'warning', tab: 'drones', text: `${unknownDrones.length} drone(s) com status a confirmar no cadastro` });
+      if (!componentCritical && m.componentAlerts.length > 0) alertItems.push({ level: 'warning', tab: 'drones', text: `${m.componentAlerts.length} componente(s) acima de 80% da vida útil` });
+      if (m.lowStockParts.length > 0) alertItems.push({ level: 'warning', tab: 'inventory', text: `${m.lowStockParts.length} item(ns) abaixo do estoque mínimo` });
+      if (!urgentReq && pendingReq.length > 0) alertItems.push({ level: 'warning', tab: 'procurement', text: `${pendingReq.length} requisição(ões) de compra pendente(s)` });
+      const hasCritical = alertItems.some(a => a.level === 'critical');
+      const status = hasCritical
+        ? { label: 'Crítico', cls: 'bg-red-600 text-white', box: 'border-red-300 bg-red-50', title: 'A frota tem pontos críticos que pedem ação' }
+        : alertItems.length > 0
+          ? { label: 'Atenção', cls: 'bg-[#D97706] text-white', box: 'border-amber-300 bg-amber-50', title: 'A frota está operando, com pontos de atenção' }
+          : { label: 'Em ordem', cls: 'bg-emerald-700 text-white', box: 'border-emerald-300 bg-emerald-50', title: 'Frota em ordem: nenhum alerta aberto' };
+      const visibleAlerts = dashboardAlertsExpanded ? alertItems : alertItems.slice(0, 3);
+      const hiddenAlerts = alertItems.length - visibleAlerts.length;
+      const alertsHtml = alertItems.length === 0
+        ? '<p class="text-sm text-slate-600 mt-1">Nenhum alerta ativo no momento: frota, baterias, preventivas e estoque em ordem.</p>'
+        : `<ul class="mt-3 space-y-1.5">${visibleAlerts.map(a => `
+            <li>
+              <button type="button" onclick="switchTab('${a.tab}')"
+                aria-label="${a.level === 'critical' ? 'Crítico' : 'Atenção'}: ${escapeHtml(a.text)}. Abrir o menu da área."
+                class="flex w-full items-center gap-2.5 rounded-xl bg-white/80 px-3.5 py-2.5 text-left text-[15px] leading-snug font-semibold text-slate-900 shadow-sm ring-1 ring-black/5 transition hover:bg-white">
+                <span aria-hidden="true" class="h-2.5 w-2.5 shrink-0 rounded-full ${a.level === 'critical' ? 'bg-red-600' : 'bg-amber-500'}"></span>
+                <span class="min-w-0 flex-1">${escapeHtml(a.text)}</span>
+                <span aria-hidden="true" class="shrink-0 text-slate-400">›</span>
+              </button>
+            </li>`).join('')}</ul>
+          ${alertItems.length > 3 ? `
+            <button type="button" onclick="toggleDashboardAlerts()" aria-expanded="${dashboardAlertsExpanded}"
+              class="mt-2.5 inline-flex items-center gap-1 rounded-full bg-white/80 px-3 py-1.5 text-sm font-bold text-slate-900 shadow-sm ring-1 ring-black/5 transition hover:bg-white">
+              ${dashboardAlertsExpanded ? 'Mostrar menos' : `+${hiddenAlerts} ${hiddenAlerts === 1 ? 'outro' : 'outros'}`}
+              <span aria-hidden="true">${dashboardAlertsExpanded ? '▴' : '▾'}</span>
+            </button>` : ''}`;
       const batteryPct = m.targetTotal > 0 ? Math.min(100, Math.round((m.healthyBatsCount / m.targetTotal) * 100)) : 0;
       // Grafico de celulas dos ciclos das baterias (o do codigo original,
       // que saiu quando o dashboard virou so resumao): uma celula por
@@ -4926,73 +5067,121 @@
             : `<div class="flex flex-wrap items-end gap-x-1.5 gap-y-4 border-b border-slate-200 pb-2 mt-4">${chartBarsHtml}</div>
                <p class="text-sm text-slate-600 mt-3">Para cadastrar, editar ou registrar ciclo, abre o cartão Baterias abaixo ou o menu Baterias &amp; Rodízio.</p>`}
         </div>`;
-      const card = (tab, title, badge, badgeCls, big, unit, line1, line2, extra = '') => `
-        <button type="button" onclick="switchTab('${tab}')" aria-label="Abrir ${escapeHtml(title)}"
-          class="text-left bg-white rounded-2xl border border-slate-200 p-5 shadow-sm hover:border-emerald-300 transition">
+      // Cards principais grandes: Frota, Baterias, Pendencias e Compras.
+      // Status dito uma vez (o selo); linhas so com numeros. Frota no
+      // agregado, sem listar drone por drone. Resto compacto embaixo.
+      const badgeRed = 'bg-red-100 text-red-700';
+      const badgeAmber = 'bg-amber-100 text-amber-800';
+      const badgeGreen = 'bg-emerald-50 text-emerald-900 border border-emerald-200';
+      const mainCard = (tab, title, badge, badgeCls, big, unit, lines, extra = '') => `
+        <button type="button" onclick="switchTab('${tab}')" aria-label="Abrir ${escapeHtml(title)}: ${escapeHtml(String(big))} ${escapeHtml(unit)}"
+          class="text-left bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm hover:border-emerald-300 transition">
           <span class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-500">${escapeHtml(title)}</span>
             <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${badgeCls}">${escapeHtml(badge)}</span>
           </span>
           <span class="mt-3 flex items-baseline gap-2">
-            <span class="text-3xl font-extrabold text-slate-900">${escapeHtml(String(big))}</span>
+            <span class="text-4xl font-extrabold text-slate-900">${escapeHtml(String(big))}</span>
             <span class="text-xs font-semibold text-slate-500">${escapeHtml(unit)}</span>
           </span>
           ${extra}
-          <span class="block text-xs text-slate-600 mt-2">${line1}</span>
-          <span class="block text-xs text-slate-500 mt-0.5">${line2}</span>
-          <span class="block text-xs font-bold text-[#0F3D2E] mt-3">Abrir ${escapeHtml(title)} →</span>
+          ${lines.map(line => `<span class="block text-sm text-slate-600 mt-2">${escapeHtml(line)}</span>`).join('')}
         </button>`;
+      const pendenciasTotal = m.openOccurrences.length + m.openMaintenances.length + m.alertPreventives.length;
+      const pendenciasCritical = m.criticalOccurrences.length > 0 || criticalMaint > 0 || m.overduePreventives.length > 0;
+      const pendRow = (tab, label, count, sub) => `
+        <button type="button" onclick="switchTab('${tab}')" aria-label="Abrir ${escapeHtml(label)}: ${count} em aberto, ${escapeHtml(sub)}"
+          class="flex w-full items-center justify-between gap-2 rounded-xl px-2 py-1.5 text-left transition hover:bg-slate-50">
+          <span class="min-w-0">
+            <span class="block text-sm font-bold text-slate-900">${escapeHtml(label)}</span>
+            <span class="block text-xs text-slate-500">${escapeHtml(sub)}</span>
+          </span>
+          <span class="flex shrink-0 items-center gap-1">
+            <span class="text-lg font-extrabold text-slate-900">${count}</span>
+            <span aria-hidden="true" class="text-slate-400">›</span>
+          </span>
+        </button>`;
+      const pendenciasCard = `
+        <section aria-label="Pendências: ${pendenciasTotal} pendências em aberto"
+          class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <span class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pendências</span>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${pendenciasCritical ? badgeRed : pendenciasTotal ? badgeAmber : badgeGreen}">${pendenciasCritical ? 'Crítico' : pendenciasTotal ? 'Em aberto' : 'Em dia'}</span>
+          </span>
+          <span class="mt-3 flex items-baseline gap-2">
+            <span class="text-4xl font-extrabold text-slate-900">${pendenciasTotal}</span>
+            <span class="text-xs font-semibold text-slate-500">pendências em aberto</span>
+          </span>
+          <div class="mt-3 space-y-1 border-t border-slate-200 pt-2">
+            ${pendRow('occurrences', 'Ocorrências', m.openOccurrences.length,
+              m.criticalOccurrences.length ? `${m.criticalOccurrences.length} crítica(s)` : aguardandoPatrimonio ? `${aguardandoPatrimonio} aguardando o patrimônio` : 'nenhuma crítica')}
+            ${pendRow('maintenance', 'Manutenções', m.openMaintenances.length,
+              criticalMaint ? `${criticalMaint} crítica(s)` : 'nenhuma crítica')}
+            ${pendRow('preventive', 'Preventiva', m.alertPreventives.length,
+              `${m.overduePreventives.length} vencida(s) • ${m.upcomingPreventives.length} próxima(s)`)}
+          </div>
+          ${m.occPrejuizo > 0 ? `<p class="mt-2 text-sm text-slate-600">Prejuízo estimado registrado: ${escapeHtml(brl(m.occPrejuizo))}</p>` : ''}
+        </section>`;
+      const compactCard = (tab, title, big, unit, line) => `
+        <button type="button" onclick="switchTab('${tab}')" aria-label="Abrir ${escapeHtml(title)}: ${escapeHtml(String(big))} ${escapeHtml(unit)}. ${escapeHtml(line)}"
+          class="flex items-center gap-3 text-left bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:border-emerald-300 transition">
+          <span class="min-w-0 flex-1">
+            <span class="block text-xs font-bold uppercase tracking-wider text-slate-500">${escapeHtml(title)}</span>
+            <span class="block truncate text-sm text-slate-600" title="${escapeHtml(line)}">${escapeHtml(line)}</span>
+          </span>
+          <span class="shrink-0 text-right">
+            <span class="block text-xl leading-none font-extrabold text-slate-900">${escapeHtml(String(big))}</span>
+            <span class="block text-[11px] font-semibold text-slate-500">${escapeHtml(unit)}</span>
+          </span>
+          <span aria-hidden="true" class="shrink-0 text-slate-400">›</span>
+        </button>`;
+      const fleetAttention = [
+        ...(groundedDrones.length ? [`${groundedDrones.length} fora de operação`] : []),
+        ...(unknownDrones.length ? [`${unknownDrones.length} com status a confirmar`] : []),
+        ...(m.componentAlerts.length ? [`${m.componentAlerts.length} componente(s) acima de 80% da vida útil`] : []),
+      ].join(' • ');
       return `
         <div class="rounded-2xl border ${status.box} p-5 shadow-sm">
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded ${status.cls}">${status.label}</span>
             <span class="text-xs font-semibold text-slate-600">Resumo geral da frota • Agrovale</span>
           </div>
-          <p class="text-sm sm:text-base font-bold text-slate-900 mt-2">
-            ${problems.length ? escapeHtml(problems.join(' • ')) + '.' : 'Nenhum alerta ativo no momento: frota, baterias, preventivas e estoque em ordem.'}
-          </p>
-          <p class="text-sm text-slate-600 mt-1">Esta página é só o resumo. Cadastrar e agir fica em cada menu específico.</p>
+          <p class="text-base sm:text-[17px] font-bold text-slate-900 mt-2">${escapeHtml(status.title)}</p>
+          ${alertsHtml}
         </div>
         ${batteryChartHtml}
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
-          ${card('drones', 'Frota de Drones', `${m.opDrones} de ${m.totalDrones} operacionais`, 'bg-emerald-50 text-emerald-900 border border-emerald-200',
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mt-4" aria-label="Resumo principal">
+          ${mainCard('drones', 'Frota',
+            componentCritical ? 'Crítico' : groundedDrones.length || m.componentAlerts.length ? 'Atenção' : unknownDrones.length ? 'A confirmar' : 'Operando',
+            componentCritical ? badgeRed : groundedDrones.length || unknownDrones.length || m.componentAlerts.length ? badgeAmber : badgeGreen,
             `${m.opDrones} de ${m.totalDrones}`, 'drones operacionais',
-            (appState.drones.length
-              ? appState.drones.slice(0, 8).map(d => escapeHtml(`${d.prefix} ${String(d.model).replace('DJI Agras ', '')}: ${d.status || 'Não informado'}${!d.status || d.status === 'Não informado' ? ' (não conta como operacional)' : ''}`)).join('<br>')
-                + (appState.drones.length > 8 ? `<br>+ ${appState.drones.length - 8} outro(s) drone(s) — ver no menu Frota` : '')
-              : 'Nenhum drone cadastrado'),
-            (appState.drones.some(d => !d.status || d.status === 'Não informado')
-              ? 'Confirme o status de cada drone no menu Frota para o número refletir a operação real. '
-              : '') + `${m.componentAlerts.length} componente(s) com vida útil em alerta`)}
-          ${card('batteries', 'Baterias & Rodízio', m.criticalBatsCount ? `${m.criticalBatsCount} críticas` : 'Sem críticas', m.criticalBatsCount ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-900 border border-emerald-200',
+            appState.drones.length
+              ? [...(fleetAttention ? [fleetAttention] : []), `${fmtNum(totalHours)} h de voo • ${fmtNum(totalHectares)} ha aplicados`]
+              : ['Nenhuma aeronave cadastrada'])}
+          ${mainCard('batteries', 'Baterias',
+            m.criticalBatsCount ? 'Crítico' : warningBats || m.deficitTotal ? 'Atenção' : 'Saudável',
+            m.criticalBatsCount ? badgeRed : warningBats || m.deficitTotal ? badgeAmber : badgeGreen,
             `${m.healthyBatsCount} de ${m.targetTotal}`, 'baterias saudáveis na meta',
-            escapeHtml(frontSummaryText(m)),
-            `Déficit de ${m.deficitTotal} para o rodízio pleno`,
-            `<span class="block w-full h-2 bg-slate-200 rounded-full overflow-hidden mt-3"><span class="block h-full ${m.criticalBatsCount ? 'bg-red-600' : 'bg-emerald-600'}" style="width:${batteryPct}%"></span></span>`)}
-          ${card('occurrences', 'Ocorrências', m.openOccurrences.length ? `${m.openOccurrences.length} em aberto` : 'Nenhuma aberta', m.criticalOccurrences.length ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800',
-            m.openOccurrences.length, 'em aberto',
-            `${aguardandoPatrimonio} aguardando registro no patrimônio`,
-            `Prejuízo estimado registrado: ${escapeHtml(brl(m.occPrejuizo))}`)}
-          ${card('maintenance', 'Manutenções & Alertas', `${m.openMaintenances.length} em aberto`, 'bg-amber-100 text-amber-800',
-            appState.maintenances.length, 'registros',
-            'Manutenção e telemetria da frota',
-            `${m.openMaintenances.length} registro(s) ainda não resolvido(s)`)}
-          ${card('preventive', 'Preventiva', m.overduePreventives.length ? `${m.overduePreventives.length} vencidas` : 'Em dia', m.overduePreventives.length ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-900 border border-emerald-200',
-            (appState.preventives || []).length, 'planos',
-            `${m.overduePreventives.length} vencida(s) • ${m.upcomingPreventives.length} próxima(s) do vencimento`,
-            'Por horas de voo, data e ciclos de bateria')}
-          ${card('inventory', 'Almoxarifado & Peças', `${m.lowStockParts.length} abaixo do mínimo`, m.lowStockParts.length ? 'bg-red-100 text-red-700' : 'bg-emerald-50 text-emerald-900 border border-emerald-200',
-            m.totalPartsSku, 'peças catalogadas',
-            `${fmtNum(m.totalPartsUnits)} unidades em estoque`,
-            `${m.lowStockParts.length} item(ns) abaixo do estoque mínimo`)}
-          ${card('procurement', 'Compras', `${reqUnits} unidades`, 'bg-emerald-50 text-emerald-900 border border-emerald-200',
-            reqList.length, 'itens na requisição',
-            'Baterias em falta e peças abaixo do mínimo entram sozinhas',
-            `${reqUnits} unidade(s) solicitada(s) no total`)}
-          ${card('reports', 'Relatórios e alertas', `${alertsList().length} alerta(s)`, alertsList().length ? 'bg-amber-100 text-amber-800' : 'bg-emerald-50 text-emerald-900 border border-emerald-200',
-            alertsList().length, 'alertas detectados',
-            'Relatório por área com CSV e envio por WhatsApp',
-            'Backup, limpar dados e conta ficam neste menu')}
+            [frontSummaryText(m),
+             m.criticalBatsCount
+               ? `${m.criticalBatsCount} em quarentena${warningBats ? ` • ${warningBats} perto do limite` : ''}`
+               : warningBats ? `${warningBats} perto do limite de ciclos` : 'Nenhuma acima do limite de ciclos'],
+            `<span class="block w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-3"><span class="block h-full ${m.criticalBatsCount ? 'bg-red-600' : 'bg-emerald-600'}" style="width:${batteryPct}%"></span></span>`)}
+          ${pendenciasCard}
+          ${mainCard('procurement', 'Compras',
+            urgentReq ? 'Urgente' : pendingReq.length ? 'Pendente' : 'Em dia',
+            urgentReq ? badgeRed : pendingReq.length ? badgeAmber : badgeGreen,
+            pendingReq.length, 'requisições pendentes',
+            [pendingReq.length ? `${fmtNum(reqUnits)} unidade(s) a comprar` : 'Nada aguardando compra',
+             urgentReq ? `${urgentReq} requisição(ões) urgente(s)` : 'Nenhuma requisição urgente'])}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3" aria-label="Outras áreas">
+          ${compactCard('inventory', 'Almoxarifado', fmtNum(m.totalPartsUnits), 'peças em estoque',
+            m.lowStockParts.length
+              ? `${m.totalPartsSku} itens catalogados • ${m.lowStockParts.length} abaixo do estoque mínimo`
+              : `${m.totalPartsSku} itens catalogados • tudo acima do estoque mínimo`)}
+          ${compactCard('reports', 'Relatórios e alertas', alertsList().length, 'alertas detectados',
+            'Relatório por área com CSV e envio por WhatsApp • backup e conta neste menu')}
         </div>`;
     }
 
@@ -6526,7 +6715,7 @@
       app.setAttribute('aria-hidden', 'true');
       const main = document.getElementById('main-content');
       if (main) main.innerHTML = '';
-      document.querySelectorAll('[id^="nav-badge-"]').forEach(el => {
+      document.querySelectorAll('[id^="nav-badge-"], [id^="bottom-badge-"]').forEach(el => {
         el.textContent = '';
         el.classList.add('hidden');
       });
