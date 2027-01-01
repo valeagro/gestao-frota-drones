@@ -8,21 +8,25 @@ Desenvolvido por Eliabe Araújo • Contato: 74 98806-6444
 
 ## Regra de paridade
 Toda mudança feita no sistema principal entra também neste repositório,
-para o link mostrar o mesmo sistema. Última sincronização: 27/12/2026 (créditos da barra lateral sem meta de baterias e com nome e e-mail completos, sem corte; botão Atualizar banco de dados na barra lateral e em Relatórios (junto de backup/restaurar/limpar; no sistema principal envia o que ficou guardado sem internet), alertas por e-mail para o administrador Eliabe e aviso de redefinição de senha, números dos drones corrigidos para 100023, 100024, 100025 e 100026, inclusive no cadastro já salvo no aparelho; gráfico de ciclos das baterias logo abaixo do resumo escrito, no topo do dashboard; logo sem fundo branco — versão clara direto sobre o verde da sidebar e emblema sem placa no topo; selos de alerta dos menus com fonte menor e barra lateral retraível — botão hambúrguer circular branco para retrair/expandir, só ícones com a contagem do alerta quando retraída, estado salvo no aparelho, no notebook e no celular; botão de retrair/expandir, Visual e Sair da conta menores, com fonte menor; contraste do modo dark corrigido — cards das frentes, Total da Frota e baterias críticas não ficam mais com fundo claro e texto claro por cima).
+para o link mostrar o mesmo sistema. Última sincronização: 01/01/2027 (sincronização entre aparelhos pelo Supabase — celular e notebook mostram os mesmos dados depois de conectar ao banco; cadastro de modelos de drone com foto, aparecendo em catálogo, cadastro de drones, peças e filtros; requisição de compras em PDF A4 profissional com logo, tabela, totais e assinaturas, sem print de tela. Antes, 30/12/2026: correção da tela em branco ao abrir: tela de carregamento embutida com botão de recarregar se demorar, fontes sem bloquear a abertura, pacote do GitHub fora do carregamento inicial do sistema principal e proteção contra cópia local antiga; na versão do link, fundo da apresentação embutido e fontes sem bloquear. Antes, no mesmo dia: layout da home e do celular menos poluído: alerta só com os 3 itens mais críticos clicáveis e o resto atrás de "+N outros" expansível; 4 cartões principais grandes — Frota, Baterias, Pendências (ocorrências, manutenções e preventiva juntas) e Compras — com status dito uma vez e frota no agregado, sem listar drone por drone, e Almoxarifado/Relatórios compactos; no celular, barra inferior com 5 itens — Início, Frota, Baterias, Ocorrências e Menu — selos de pendência só nela e Visual/Sair só na gaveta do Menu; resumo da home, gráfico de baterias no topo, barra lateral retraível e dados/regras intactos. Antes, 27/12/2026: créditos da barra lateral sem meta de baterias e com nome e e-mail completos, sem corte; botão Atualizar banco de dados na barra lateral e em Relatórios (junto de backup/restaurar/limpar; no sistema principal envia o que ficou guardado sem internet), alertas por e-mail para o administrador Eliabe e aviso de redefinição de senha, números dos drones corrigidos para 100023, 100024, 100025 e 100026, inclusive no cadastro já salvo no aparelho; gráfico de ciclos das baterias logo abaixo do resumo escrito, no topo do dashboard; logo sem fundo branco — versão clara direto sobre o verde da sidebar e emblema sem placa no topo; selos de alerta dos menus com fonte menor e barra lateral retraível — botão hambúrguer circular branco para retrair/expandir, só ícones com a contagem do alerta quando retraída, estado salvo no aparelho, no notebook e no celular; botão de retrair/expandir, Visual e Sair da conta menores, com fonte menor; contraste do modo dark corrigido — cards das frentes, Total da Frota e baterias críticas não ficam mais com fundo claro e texto claro por cima).
 
 ## O que tem neste pacote
 - index.html — O SISTEMA DE VERDADE (não é página de espera), com os
-  mesmos menus do sistema principal: Dashboard Executivo (resumo escrito + gráfico de células dos ciclos das baterias logo abaixo dele, no topo, e os cartões por área depois),
-  Frota de Drones (foto por modelo + componentes instalados com vida
-  útil e histórico de troca), Baterias & Rodízio (registro por foto com
+  mesmos menus do sistema principal: Dashboard Executivo (alerta com 3 itens clicáveis + "+N outros", gráfico de células dos ciclos das baterias logo abaixo do resumo, no topo, 4 cartões principais grandes e o resto compacto; no celular, barra inferior de 5 itens com selos só nela),
+  Frota de Drones (catálogo de modelos com cadastro de modelo novo com
+  foto, foto por modelo + componentes instalados com vida útil e
+  histórico de troca), Baterias & Rodízio (registro por foto com
   leitura automática OCR e compressão anti-memória), Almoxarifado &
   Peças, Ocorrências (fluxo piloto relata → patrimônio registra e gera
   o número → manutenção investiga e faz o laudo; fotos da ocorrência
   organizadas no laudo; laudo A4 para salvar/imprimir em PDF; envio por
-  WhatsApp), Manutenções & Alertas, Preventiva, Compras e Relatórios e
+  WhatsApp), Manutenções & Alertas, Preventiva, Compras (requisição em
+  PDF A4 profissional: cabeçalho/logo, tabela código/descrição/modelo/
+  qtd/prioridade, totais e assinaturas) e Relatórios e
   alertas (CSV + WhatsApp por área, backup, restaurar dados de um menu por vez ou de todos, limpar dados). Tem ainda
-  tela de apresentação com créditos ao abrir e após o login, login com
-  conta local do aparelho e botão Sair da conta, gerenciar frentes
+  tela de apresentação com créditos ao abrir e após o login, login no
+  banco (Supabase Auth) que sincroniza celular e notebook + conta local
+  de reserva offline e botão Sair da conta, gerenciar frentes
   (criar, renomear e remover, com meta de 10 baterias saudáveis por
   frente) e botão Visual (claro/escuro + paletas).
   É este arquivo que vai na raiz da branch main do repositório; o Pages
@@ -39,21 +43,32 @@ para o link mostrar o mesmo sistema. Última sincronização: 27/12/2026 (crédi
   operacionais: NÃO suba este arquivo em repositório público (o .gitignore
   já bloqueia).
 
-## Dados da versão do navegador — atenção
-A versão do GitHub Pages salva no próprio aparelho (localStorage do
-navegador, inclusive as fotos das ocorrências comprimidas e a conta de
-login local) e NÃO sincroniza com o banco atual do sistema: o que for
-digitado lá fica naquele navegador, e o banco atual segue sendo a fonte
-oficial até a migração para o Supabase ser feita e testada
-(MIGRACAO-BANCO.md). Publicar não move nem apaga dado nenhum.
+## Dados e sincronização entre aparelhos
+A versão do GitHub Pages salva no aparelho (localStorage, inclusive as
+fotos comprimidas) para funcionar offline E sincroniza com o banco
+Supabase: cada alteração sobe sozinha e os outros aparelhos buscam ao
+abrir, ao voltar para a aba ou no botão Atualizar banco de dados.
+Para sincronizar, o aparelho precisa estar conectado ao banco: entra
+com e-mail e senha (login do Supabase Auth) ou toca em "Conectar ao
+banco" no menu lateral e confirma a senha. Sem conectar, o status na
+barra lateral avisa "só neste aparelho" e nada sobe. Se os dois
+aparelhos alterarem sem sincronizar, o sistema pergunta qual versão
+vale e guarda cópia reserva da versão local — nunca sobrescreve em
+silêncio. Primeira conexão depois desta atualização: abre primeiro no
+aparelho com as alterações mais recentes, conecta e atualiza o banco;
+só depois abre no outro aparelho. O banco do sistema principal
+(Space) continua separado do Supabase (MIGRACAO-BANCO.md); publicar
+não move nem apaga dado nenhum.
 O repositório é público (Pages grátis exige isso): os dados iniciais que
 já vêm no index.html ficam visíveis para quem abrir o link. Nunca suba
 backup de dados, config.json preenchido ou chave service_role.
 
 ## Limites honestos desta versão (sem servidor)
-- Login é uma trava local do aparelho (senha guardada só como hash);
-  não há redefinição de senha por e-mail nem envio de e-mail de alerta
-  sem conectar um provedor — os alertas ficam listados em Relatórios.
+- O login sincroniza pelo Supabase Auth; a conta local do aparelho
+  (senha só como hash) é a reserva para entrar sem internet. Sem
+  conectar ao banco, os dados ficam só no aparelho. Envio de e-mail de
+  alerta continua dependendo de provedor — os alertas ficam listados
+  em Relatórios.
 - A prévia de laudo com IA do sistema principal não roda aqui; o laudo
   é montado só com os dados registrados, para revisão do gestor.
 - O PDF do laudo sai pela impressão do navegador (Salvar como PDF),
