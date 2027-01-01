@@ -311,7 +311,7 @@
       <form id="auth-login-form" class="mt-6 space-y-4" onsubmit="submitLogin(event)">
         <div>
           <h2 class="text-xl font-extrabold text-slate-900">Entrar no sistema</h2>
-          <p class="mt-1 text-sm text-slate-500">Usa o e-mail e a senha cadastrados neste aparelho.</p>
+          <p class="mt-1 text-sm text-slate-500">Mesmo e-mail e senha em todos os aparelhos: entrar aqui conecta este aparelho ao banco e cada alteração sobe na hora, sem janela extra — celular e notebook mostram os mesmos dados.</p>
         </div>
         <div>
           <label for="login-email" class="mb-1 block text-xs font-bold uppercase text-slate-600">E-mail de acesso</label>
@@ -592,9 +592,9 @@
             <svg class="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0 3.181 3.183a8.25 8.25 0 0 0 13.803-3.7M4.031 9.865a8.25 8.25 0 0 1 13.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
             <span class="sidebar-sync-btn-label">Atualizar banco de dados</span>
           </button>
-          <button type="button" id="sync-connect-btn" onclick="openConnectSyncModal()" aria-label="Conectar ao banco para sincronizar aparelhos"
+          <button type="button" id="sync-connect-btn" onclick="goToLoginForSync()" aria-label="Entrar para conectar este aparelho ao banco e sincronizar"
             class="sidebar-sync-btn mt-1.5 hidden w-full items-center justify-center gap-1.5 rounded-lg bg-white px-2 py-2 text-[11px] leading-none font-bold whitespace-nowrap text-[#0F3D2E] transition hover:bg-emerald-50 active:scale-[0.99]">
-            <span class="sidebar-sync-btn-label">Conectar ao banco (sincronizar)</span>
+            <span class="sidebar-sync-btn-label">Entrar para sincronizar</span>
           </button>
           <p class="sidebar-sync-time mt-1 text-center text-[10px] text-emerald-100/70"></p>
         </div>
@@ -720,6 +720,13 @@
         </div>
 
       </header>
+
+      <!-- Aviso fixo (sem janela) quando este aparelho não está conectado
+           ao banco: some sozinho depois do login, que é a conexão. -->
+      <div id="sync-offline-banner" class="no-print hidden items-center justify-between gap-3 px-4 py-2.5 sm:px-8" style="background:#fffbeb;color:#92400e;border-bottom:1px solid #fde68a" role="status">
+        <p class="text-[13px] font-semibold leading-snug">Este aparelho não está conectado ao banco: as alterações ficam só aqui e não aparecem no outro aparelho. Entra uma vez com e-mail e senha — depois cada alteração sobe sozinha, na hora.</p>
+        <button type="button" onclick="goToLoginForSync()" class="shrink-0 rounded-lg px-3.5 py-2 text-xs font-bold text-white" style="background:#0F3D2E">Entrar e conectar</button>
+      </div>
 
       <!-- Container de Notificações (Toast) -->
       <div id="toast-container" class="fixed bottom-24 lg:bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -1645,32 +1652,6 @@
     </div>
   </div>
 
-  <div id="modal-connect-sync" onclick="if(event.target === this) closeModal('modal-connect-sync')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
-      <div class="bg-[#0F3D2E] text-white px-6 py-4 flex items-center justify-between">
-        <h3 class="font-extrabold text-base">Conectar ao banco de dados</h3>
-        <button type="button" onclick="closeModal('modal-connect-sync')" aria-label="Fechar" class="p-1.5 rounded-lg hover:bg-emerald-800 text-emerald-100">✕</button>
-      </div>
-      <form onsubmit="submitConnectSync(event)" class="p-6 space-y-4">
-        <p class="text-sm text-slate-600 leading-relaxed">
-          É esta conexão que faz celular e notebook mostrarem os <strong>mesmos dados</strong>:
-          as alterações sobem para o banco (Supabase) e os outros aparelhos buscam de lá ao abrir.
-          Confirma a senha da conta <strong id="connect-sync-email"></strong> para conectar este aparelho.
-        </p>
-        <div>
-          <label class="block text-xs font-bold uppercase text-slate-600 mb-1" for="connect-sync-password">Senha da conta</label>
-          <input id="connect-sync-password" type="password" required autocomplete="current-password" placeholder="Senha do login do sistema" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none" />
-        </div>
-        <p id="connect-sync-error" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"></p>
-        <p class="text-xs text-slate-500 leading-relaxed">Se a senha não for aceita, ela pode ser diferente da senha do banco: usa “Esqueci minha senha” na tela de login para definir uma senha nova — ela vale para o login e para a sincronização.</p>
-        <div class="flex justify-end gap-2.5">
-          <button type="button" onclick="closeModal('modal-connect-sync')" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Agora não</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white shadow-sm">Conectar e sincronizar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
 <div id="modal-confirm" onclick="if(event.target === this) closeModal('modal-confirm')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-4">
     <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
       <div class="p-6">
@@ -2018,8 +1999,10 @@
     // próprio navegador (localStorage) e o botão "Atualizar banco de dados"
     // só regravava no aparelho — por isso o notebook mostrava a versão
     // antiga. Agora o estado inteiro sobe para o Supabase (tabela meta,
-    // só com login autenticado/RLS) a cada alteração e é buscado ao abrir,
-    // ao voltar para a aba e pelo botão Atualizar banco de dados.
+    // só com login autenticado/RLS) na mesma hora de cada alteração e é
+    // buscado ao abrir, ao voltar para a aba e de 20 em 20 segundos.
+    // Sem janela de conexão (01/01/2027): o login é a conexão, igual ao
+    // ERP — entrou uma vez no aparelho, a sessão renova sozinha.
     // Conflito (alterou nos dois aparelhos sem sincronizar): pergunta qual
     // versão vale e guarda cópia reserva da versão deste aparelho.
     // =========================================================================
@@ -2096,13 +2079,18 @@
         statusEl.textContent = !connected
           ? '— só neste aparelho (não sincroniza)'
           : syncIsDirty()
-            ? '— alterações aguardando envio ao banco'
-            : '— sincronizado com o banco';
+            ? '— enviando alterações ao banco…'
+            : '— sincronizado • cada alteração sobe na hora';
       }
       const connectBtn = document.getElementById('sync-connect-btn');
       if (connectBtn) {
         connectBtn.classList.toggle('hidden', connected);
         connectBtn.classList.toggle('flex', !connected);
+      }
+      const banner = document.getElementById('sync-offline-banner');
+      if (banner) {
+        banner.classList.toggle('hidden', connected);
+        banner.classList.toggle('flex', !connected);
       }
       const label = meta.lastSyncedAt
         ? 'Banco atualizado: ' + syncTimeLabel(meta.lastSyncedAt)
@@ -2322,7 +2310,7 @@
           if (reason === 'manual' || reason === 'connect') {
             showToast(loadSyncSession()
               ? 'Não consegui falar com o banco agora (internet?). As alterações ficam guardadas neste aparelho e sobem quando a conexão voltar.'
-              : 'Sessão do banco expirada: toca em Conectar ao banco e confirma a senha para sincronizar.', 'warning');
+              : 'Sessão do banco expirada: entra de novo com e-mail e senha para voltar a sincronizar.', 'warning');
           }
           return { status: 'error' };
         } finally {
@@ -2334,60 +2322,46 @@
     function scheduleSyncPush() {
       if (!loadSyncSession() || syncApplyingRemote) return;
       if (syncPushTimer) clearTimeout(syncPushTimer);
-      syncPushTimer = setTimeout(() => { void syncNow('auto'); }, 1500);
+      syncPushTimer = setTimeout(() => { void syncNow('auto'); }, 350);
     }
-    function openConnectSyncModal() {
-      const account = typeof loadAccount === 'function' ? loadAccount() : null;
+    // Sem janela de conexão (pedido do Eliabe, 01/01/2027, igual ao ERP):
+    // o próprio login é a conexão com o banco. Aparelho que entrou só pela
+    // conta local (sessão antiga) volta uma vez para a tela de login; ao
+    // entrar, a sessão do banco fica guardada e renova sozinha — depois
+    // disso nenhuma janela: cada alteração sobe na hora.
+    function goToLoginForSync() {
       if (loadSyncSession()) {
         showToast('Este aparelho já está conectado ao banco. Conferindo sincronização…');
         void syncNow('manual');
         return;
       }
-      const emailEl = document.getElementById('connect-sync-email');
-      if (emailEl) emailEl.textContent = account ? account.email : '';
-      const err = document.getElementById('connect-sync-error');
-      if (err) { err.textContent = ''; err.classList.add('hidden'); }
-      const pwd = document.getElementById('connect-sync-password');
-      if (pwd) pwd.value = '';
-      openModal('modal-connect-sync');
-      if (pwd) pwd.focus();
-    }
-    async function submitConnectSync(e) {
-      e.preventDefault();
       const account = typeof loadAccount === 'function' ? loadAccount() : null;
-      const email = account ? account.email : '';
-      const password = document.getElementById('connect-sync-password').value;
-      const err = document.getElementById('connect-sync-error');
-      const showErr = (msg) => {
-        if (err) { err.textContent = msg; err.classList.remove('hidden'); }
-      };
-      if (!email) { showErr('Entra na conta primeiro e depois conecta a sincronização.'); return; }
-      try {
-        const result = await supabasePasswordLogin(email, password);
-        if (!result.ok) {
-          showErr('Senha não aceita pelo banco. Se ela for diferente da senha deste aparelho, usa “Esqueci minha senha” na tela de login para definir uma senha nova.');
-          return;
-        }
-        document.getElementById('connect-sync-password').value = '';
-        closeModal('modal-connect-sync');
-        showToast('Aparelho conectado ao banco. Sincronizando…');
-        await syncNow('connect');
-      } catch (err2) {
-        showErr('Não consegui falar com o banco agora. Confere a internet e tenta de novo.');
-      }
+      if (typeof toggleSidebar === 'function') toggleSidebar(false);
+      showAuthScreen('login');
+      const emailEl = document.getElementById('login-email');
+      if (emailEl && account && account.email) emailEl.value = account.email;
+      const pwd = document.getElementById('login-password');
+      if (pwd) { pwd.value = ''; pwd.focus(); }
+      showToast('Entra uma vez com e-mail e senha: este aparelho conecta ao banco e depois cada alteração sobe sozinha, sem janela.', 'warning');
     }
     // Busca alterações do outro aparelho ao voltar para a aba e de minuto
     // em minuto com a tela aberta (só o marcador, leve).
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && loadSyncSession() && Date.now() - syncLastCheckAt > 20000) void syncNow('focus');
+      if (!document.hidden && loadSyncSession() && Date.now() - syncLastCheckAt > 5000) void syncNow('focus');
+      // Ao sair da aba com alteração pendente, envia na hora em vez de
+      // esperar voltar (o outro aparelho já enxerga a versão nova).
+      if (document.hidden && loadSyncSession() && syncIsDirty()) void syncNow('auto');
     });
     window.addEventListener('focus', () => {
-      if (loadSyncSession() && Date.now() - syncLastCheckAt > 20000) void syncNow('focus');
+      if (loadSyncSession() && Date.now() - syncLastCheckAt > 5000) void syncNow('focus');
     });
     window.addEventListener('online', () => { if (loadSyncSession()) void syncNow('online'); });
+    window.addEventListener('pagehide', () => {
+      if (loadSyncSession() && syncIsDirty()) void syncNow('auto');
+    });
     setInterval(() => {
       if (!document.hidden && loadSyncSession()) void syncNow('poll');
-    }, 60000);
+    }, 20000);
 
     // Atualizar banco de dados: grava neste aparelho E sincroniza com o
     // banco (envia o que alterou aqui, busca o que alterou no outro).
@@ -2404,8 +2378,8 @@
       }
       if (!loadSyncSession()) {
         refreshSyncUi();
-        showToast('Guardado só neste aparelho: a sincronização com o banco ainda não está conectada aqui. Confirma a senha para conectar — aí celular e notebook passam a mostrar os mesmos dados.', 'warning');
-        openConnectSyncModal();
+        showToast('Guardado só neste aparelho por enquanto: entra uma vez para conectar ao banco — depois cada alteração sobe sozinha e celular e notebook mostram os mesmos dados.', 'warning');
+        goToLoginForSync();
         return;
       }
       await syncNow('manual');
@@ -3236,7 +3210,7 @@
     // Fecha modais abertos ao pressionar ESC
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        ['modal-drone', 'modal-drone-model', 'modal-connect-sync', 'modal-battery', 'modal-part', 'modal-maintenance', 'modal-preventive', 'modal-purchase', 'modal-confirm', 'modal-visual', 'modal-clear', 'modal-photo', 'modal-fronts', 'modal-component', 'modal-component-exchange', 'modal-component-history', 'modal-occurrence', 'modal-occ-detail', 'modal-occ-photo-view'].forEach(closeModal);
+        ['modal-drone', 'modal-drone-model', 'modal-battery', 'modal-part', 'modal-maintenance', 'modal-preventive', 'modal-purchase', 'modal-confirm', 'modal-visual', 'modal-clear', 'modal-photo', 'modal-fronts', 'modal-component', 'modal-component-exchange', 'modal-component-history', 'modal-occurrence', 'modal-occ-detail', 'modal-occ-photo-view'].forEach(closeModal);
       }
     });
 
@@ -5713,7 +5687,7 @@
     // laudo com IA nem envio de e-mail; o banco do sistema principal segue
     // oficial até a migração Supabase testada.
     // =========================================================================
-    const PARITY_VERSION = '01/01/2027 — sincronização entre aparelhos pelo Supabase, cadastro de modelos de drone com foto e requisição de compras em PDF A4 profissional';
+    const PARITY_VERSION = '01/01/2027 — sincronização automática sem janela de conexão (login conecta ao banco, cada alteração sobe na hora), cadastro de modelos de drone com foto e requisição de compras em PDF A4 profissional';
     const brl = (n) => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00A0/g, ' ');
     const fmtNum = (n) => (Number(n) || 0).toLocaleString('pt-BR');
     const uid = (prefix) => prefix + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -7691,15 +7665,15 @@
         </section>
         <section class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
           <h2 class="text-base font-bold text-slate-900">Dados e sincronização entre aparelhos</h2>
-          <p class="text-sm text-slate-600 leading-relaxed">Com o aparelho <strong>conectado ao banco</strong> (Supabase), cada alteração sobe sozinha e celular e notebook mostram os mesmos dados ao abrir. Sem conectar, os dados ficam só neste aparelho. Baixa o backup antes de limpar ou trocar de aparelho.</p>
+          <p class="text-sm text-slate-600 leading-relaxed">O <strong>login é a conexão com o banco</strong> (Supabase), igual ao ERP: entrou uma vez neste aparelho, cada alteração sobe sozinha na hora e celular e notebook mostram os mesmos dados — sem janela de conexão. Sem entrar (só conta local), os dados ficam só neste aparelho. Baixa o backup antes de limpar ou trocar de aparelho.</p>
           <h3 class="text-sm font-bold text-slate-900">Restaurar um menu por vez</h3>
           <p class="text-sm text-slate-600 leading-relaxed">Só o menu escolhido volta aos dados originais; os outros ficam como estão. Não dá para desfazer — baixa o backup antes.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">${restoreAreasHtml()}</div>
           <h3 class="text-sm font-bold text-slate-900 pt-2">Banco de dados</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">No dia a dia cada alteração salva e sobe para o banco sozinha. O botão <strong>Atualizar banco de dados</strong> força a sincronização agora: envia o que alterou neste aparelho e busca o que alterou no outro.</p>
+          <p class="text-sm text-slate-600 leading-relaxed">No dia a dia cada alteração salva e sobe para o banco na mesma hora, sozinha. O botão <strong>Atualizar banco de dados</strong> só força a conferência agora: envia o que alterou neste aparelho e busca o que alterou no outro.</p>
           <div class="flex flex-wrap items-center gap-3">
             <button type="button" onclick="updateDatabase()" aria-label="Atualizar banco de dados" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#D97706] hover:bg-amber-700 text-white transition">Atualizar banco de dados</button>
-            <button type="button" onclick="openConnectSyncModal()" aria-label="Conectar ao banco para sincronizar aparelhos" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">Conectar ao banco (sincronizar)</button>
+            <button type="button" onclick="goToLoginForSync()" aria-label="Entrar para conectar este aparelho ao banco e sincronizar" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#0F3D2E] hover:bg-emerald-800 text-white transition">Entrar para sincronizar</button>
             <span class="db-last-update text-xs font-semibold text-slate-500">${escapeHtml(lastUpdateLabel() || 'Ainda não houve atualização manual neste aparelho.')}</span>
           </div>
           <h3 class="text-sm font-bold text-slate-900 pt-2">Todos os menus de uma vez</h3>
@@ -7807,13 +7781,9 @@
       updateAccountUi();
       renderCurrentView();
       refreshSyncUi();
-      if (loadSyncSession()) {
-        void syncNow('enter');
-      } else {
-        setTimeout(() => {
-          showToast('Este aparelho ainda não está conectado ao banco: os dados ficam só aqui e o outro aparelho não vê. Toca em Conectar ao banco (menu lateral) e confirma a senha.', 'warning');
-        }, 600);
-      }
+      // Conectado: busca/envia na hora. Desconectado: o aviso fixo no
+      // topo (sem janela) mostra o caminho — entrar uma vez conecta.
+      if (loadSyncSession()) void syncNow('enter');
     }
     function showAuthPanel(panel) {
       document.getElementById('auth-login-form').classList.toggle('hidden', panel !== 'login');
@@ -7905,7 +7875,7 @@
         document.getElementById('login-password').value = '';
         startSession(local);
         hideAuthScreen();
-        showSplash(() => { enterApp(); showToast(`Bem-vindo de volta, ${name}! Aparelho conectado ao banco.`); });
+        showSplash(() => { enterApp(); showToast(`Bem-vindo de volta, ${name}! Conectado ao banco: cada alteração sobe na hora e aparece no outro aparelho.`); });
         return;
       }
       // 2) Reserva: conta local deste aparelho (sem internet ou senha do
@@ -7921,7 +7891,7 @@
             enterApp();
             showToast(bankOffline
               ? `Bem-vindo de volta, ${account.name}! Sem internet agora: sincroniza quando a conexão voltar.`
-              : `Bem-vindo de volta, ${account.name}! A senha do banco não foi aceita: usa Conectar ao banco ou Esqueci minha senha para sincronizar os aparelhos.`, 'warning');
+              : `Bem-vindo de volta, ${account.name}! A senha não foi aceita pelo banco, então este aparelho segue só local: usa Esqueci minha senha para definir uma senha nova e sincronizar os aparelhos.`, 'warning');
           });
           return;
         }

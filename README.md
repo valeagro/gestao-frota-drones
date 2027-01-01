@@ -8,7 +8,7 @@ Desenvolvido por Eliabe Araújo • Contato: 74 98806-6444
 
 ## Regra de paridade
 Toda mudança feita no sistema principal entra também neste repositório,
-para o link mostrar o mesmo sistema. Última sincronização: 01/01/2027 (sincronização entre aparelhos pelo Supabase — celular e notebook mostram os mesmos dados depois de conectar ao banco; cadastro de modelos de drone com foto, aparecendo em catálogo, cadastro de drones, peças e filtros; requisição de compras em PDF A4 profissional com logo, tabela, totais e assinaturas, sem print de tela. Antes, 30/12/2026: correção da tela em branco ao abrir: tela de carregamento embutida com botão de recarregar se demorar, fontes sem bloquear a abertura, pacote do GitHub fora do carregamento inicial do sistema principal e proteção contra cópia local antiga; na versão do link, fundo da apresentação embutido e fontes sem bloquear. Antes, no mesmo dia: layout da home e do celular menos poluído: alerta só com os 3 itens mais críticos clicáveis e o resto atrás de "+N outros" expansível; 4 cartões principais grandes — Frota, Baterias, Pendências (ocorrências, manutenções e preventiva juntas) e Compras — com status dito uma vez e frota no agregado, sem listar drone por drone, e Almoxarifado/Relatórios compactos; no celular, barra inferior com 5 itens — Início, Frota, Baterias, Ocorrências e Menu — selos de pendência só nela e Visual/Sair só na gaveta do Menu; resumo da home, gráfico de baterias no topo, barra lateral retraível e dados/regras intactos. Antes, 27/12/2026: créditos da barra lateral sem meta de baterias e com nome e e-mail completos, sem corte; botão Atualizar banco de dados na barra lateral e em Relatórios (junto de backup/restaurar/limpar; no sistema principal envia o que ficou guardado sem internet), alertas por e-mail para o administrador Eliabe e aviso de redefinição de senha, números dos drones corrigidos para 100023, 100024, 100025 e 100026, inclusive no cadastro já salvo no aparelho; gráfico de ciclos das baterias logo abaixo do resumo escrito, no topo do dashboard; logo sem fundo branco — versão clara direto sobre o verde da sidebar e emblema sem placa no topo; selos de alerta dos menus com fonte menor e barra lateral retraível — botão hambúrguer circular branco para retrair/expandir, só ícones com a contagem do alerta quando retraída, estado salvo no aparelho, no notebook e no celular; botão de retrair/expandir, Visual e Sair da conta menores, com fonte menor; contraste do modo dark corrigido — cards das frentes, Total da Frota e baterias críticas não ficam mais com fundo claro e texto claro por cima).
+para o link mostrar o mesmo sistema. Última sincronização: 01/01/2027 (sincronização automática sem janela de conexão — o login conecta ao banco igual ao ERP e cada alteração sobe na hora, celular e notebook com os mesmos dados; cadastro de modelos de drone com foto, aparecendo em catálogo, cadastro de drones, peças e filtros; requisição de compras em PDF A4 profissional com logo, tabela, totais e assinaturas, sem print de tela. Antes, 30/12/2026: correção da tela em branco ao abrir: tela de carregamento embutida com botão de recarregar se demorar, fontes sem bloquear a abertura, pacote do GitHub fora do carregamento inicial do sistema principal e proteção contra cópia local antiga; na versão do link, fundo da apresentação embutido e fontes sem bloquear. Antes, no mesmo dia: layout da home e do celular menos poluído: alerta só com os 3 itens mais críticos clicáveis e o resto atrás de "+N outros" expansível; 4 cartões principais grandes — Frota, Baterias, Pendências (ocorrências, manutenções e preventiva juntas) e Compras — com status dito uma vez e frota no agregado, sem listar drone por drone, e Almoxarifado/Relatórios compactos; no celular, barra inferior com 5 itens — Início, Frota, Baterias, Ocorrências e Menu — selos de pendência só nela e Visual/Sair só na gaveta do Menu; resumo da home, gráfico de baterias no topo, barra lateral retraível e dados/regras intactos. Antes, 27/12/2026: créditos da barra lateral sem meta de baterias e com nome e e-mail completos, sem corte; botão Atualizar banco de dados na barra lateral e em Relatórios (junto de backup/restaurar/limpar; no sistema principal envia o que ficou guardado sem internet), alertas por e-mail para o administrador Eliabe e aviso de redefinição de senha, números dos drones corrigidos para 100023, 100024, 100025 e 100026, inclusive no cadastro já salvo no aparelho; gráfico de ciclos das baterias logo abaixo do resumo escrito, no topo do dashboard; logo sem fundo branco — versão clara direto sobre o verde da sidebar e emblema sem placa no topo; selos de alerta dos menus com fonte menor e barra lateral retraível — botão hambúrguer circular branco para retrair/expandir, só ícones com a contagem do alerta quando retraída, estado salvo no aparelho, no notebook e no celular; botão de retrair/expandir, Visual e Sair da conta menores, com fonte menor; contraste do modo dark corrigido — cards das frentes, Total da Frota e baterias críticas não ficam mais com fundo claro e texto claro por cima).
 
 ## O que tem neste pacote
 - index.html — O SISTEMA DE VERDADE (não é página de espera), com os
@@ -46,17 +46,20 @@ para o link mostrar o mesmo sistema. Última sincronização: 01/01/2027 (sincro
 ## Dados e sincronização entre aparelhos
 A versão do GitHub Pages salva no aparelho (localStorage, inclusive as
 fotos comprimidas) para funcionar offline E sincroniza com o banco
-Supabase: cada alteração sobe sozinha e os outros aparelhos buscam ao
-abrir, ao voltar para a aba ou no botão Atualizar banco de dados.
-Para sincronizar, o aparelho precisa estar conectado ao banco: entra
-com e-mail e senha (login do Supabase Auth) ou toca em "Conectar ao
-banco" no menu lateral e confirma a senha. Sem conectar, o status na
-barra lateral avisa "só neste aparelho" e nada sobe. Se os dois
+Supabase: cada alteração sobe sozinha na mesma hora e os outros
+aparelhos buscam ao abrir, ao voltar para a aba, de 20 em 20 segundos
+ou no botão Atualizar banco de dados. Não há janela de conexão: o
+próprio login (e-mail e senha, Supabase Auth) conecta o aparelho ao
+banco, igual ao ERP, e a sessão renova sozinha — entrou uma vez,
+sincroniza para sempre sem pedir senha de novo. Aparelho que entrou só
+pela conta local mostra um aviso fixo no topo com o botão "Entrar e
+conectar"; sem entrar, o status avisa "só neste aparelho" e nada sobe. Se os dois
 aparelhos alterarem sem sincronizar, o sistema pergunta qual versão
 vale e guarda cópia reserva da versão local — nunca sobrescreve em
-silêncio. Primeira conexão depois desta atualização: abre primeiro no
-aparelho com as alterações mais recentes, conecta e atualiza o banco;
-só depois abre no outro aparelho. O banco do sistema principal
+silêncio. Primeira entrada depois desta atualização: abre primeiro no
+aparelho com as alterações mais recentes e entra com e-mail e senha
+(ele envia a versão dele para o banco); só depois entra no outro
+aparelho, que busca a versão nova sozinho. O banco do sistema principal
 (Space) continua separado do Supabase (MIGRACAO-BANCO.md); publicar
 não move nem apaga dado nenhum.
 O repositório é público (Pages grátis exige isso): os dados iniciais que
@@ -66,7 +69,7 @@ backup de dados, config.json preenchido ou chave service_role.
 ## Limites honestos desta versão (sem servidor)
 - O login sincroniza pelo Supabase Auth; a conta local do aparelho
   (senha só como hash) é a reserva para entrar sem internet. Sem
-  conectar ao banco, os dados ficam só no aparelho. Envio de e-mail de
+  entrar com e-mail e senha, os dados ficam só no aparelho. Envio de e-mail de
   alerta continua dependendo de provedor — os alertas ficam listados
   em Relatórios.
 - A prévia de laudo com IA do sistema principal não roda aqui; o laudo
