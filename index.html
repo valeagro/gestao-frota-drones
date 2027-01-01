@@ -323,15 +323,16 @@
         </div>
         <p id="login-error" role="alert" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"></p>
         <button type="submit" class="w-full rounded-xl bg-[#0F3D2E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">Entrar</button>
-        <div class="flex flex-wrap items-center justify-center gap-2 text-sm">
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
           <button type="button" onclick="showAuthPanel('forgot')" class="font-bold text-[#0F3D2E] hover:underline">Esqueci minha senha</button>
+          <button type="button" onclick="showAuthPanel('create')" class="font-bold text-[#0F3D2E] hover:underline">Ainda não tem conta? Criar conta</button>
         </div>
       </form>
 
       <form id="auth-create-form" class="mt-6 hidden space-y-4" onsubmit="submitCreateAccount(event)">
         <div>
-          <h2 class="text-xl font-extrabold text-slate-900">Primeiro acesso</h2>
-          <p class="mt-1 text-sm text-slate-500">Cria a conta do gestor neste aparelho. A senha fica guardada só como código embaralhado (hash), nunca em texto puro.</p>
+          <h2 class="text-xl font-extrabold text-slate-900">Criar conta</h2>
+          <p class="mt-1 text-sm text-slate-500">Cadastro do gestor, só no primeiro acesso. Se já tem conta, não cadastra de novo: entra pelo login com o mesmo e-mail e senha. A senha fica guardada só como código embaralhado (hash), nunca em texto puro.</p>
         </div>
         <div>
           <label for="create-name" class="mb-1 block text-xs font-bold uppercase text-slate-600">Nome do gestor</label>
@@ -353,6 +354,9 @@
         </div>
         <p id="create-error" role="alert" class="hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700"></p>
         <button type="submit" class="w-full rounded-xl bg-[#0F3D2E] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-800">Criar conta e entrar</button>
+        <div class="flex flex-wrap items-center justify-center gap-2 text-sm">
+          <button type="button" onclick="showAuthPanel('login')" class="font-bold text-[#0F3D2E] hover:underline">Já tem conta? Entrar</button>
+        </div>
       </form>
 
       <div id="auth-forgot-panel" class="mt-6 hidden space-y-4">
@@ -5687,7 +5691,7 @@
     // laudo com IA nem envio de e-mail; o banco do sistema principal segue
     // oficial até a migração Supabase testada.
     // =========================================================================
-    const PARITY_VERSION = '01/01/2027 — sincronização automática sem janela de conexão (login conecta ao banco, cada alteração sobe na hora), cadastro de modelos de drone com foto e requisição de compras em PDF A4 profissional';
+    const PARITY_VERSION = '01/01/2027 — telas de login e cadastro separadas (sair da conta volta sempre ao login, com caminho de ida e volta entre entrar e criar conta); antes: sincronização automática sem janela de conexão (login conecta ao banco, cada alteração sobe na hora), cadastro de modelos de drone com foto e requisição de compras em PDF A4 profissional';
     const brl = (n) => (Number(n) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\u00A0/g, ' ');
     const fmtNum = (n) => (Number(n) || 0).toLocaleString('pt-BR');
     const uid = (prefix) => prefix + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -7796,7 +7800,17 @@
       const screen = document.getElementById('auth-screen');
       screen.classList.remove('hidden');
       screen.classList.add('flex');
-      showAuthPanel(panelOverride || (loadAccount() ? 'login' : 'create'));
+      // Login e cadastro são telas separadas, com caminho de ida e volta
+      // ("Ainda não tem conta? Criar conta" / "Já tem conta? Entrar").
+      // O padrão é SEMPRE o login — inclusive ao sair da conta e em
+      // aparelho novo/sem conta local (antes caía no cadastro e não
+      // havia como voltar para entrar com a conta que já existe no
+      // banco; relato do Eliabe, 01/01/2027). Cadastro só pelo link
+      // "Criar conta" ou pela redefinição de acesso deste aparelho.
+      showAuthPanel(panelOverride || 'login');
+      const account = loadAccount();
+      const emailEl = document.getElementById('login-email');
+      if (emailEl && account && account.email && !emailEl.value) emailEl.value = account.email;
     }
     function hideAuthScreen() {
       const screen = document.getElementById('auth-screen');
@@ -7837,7 +7851,7 @@
         } else if (res.ok) {
           bankNote = ' Confirma o e-mail que o banco enviou para ativar a sincronização.';
         } else if (res.status === 422 || res.status === 400) {
-          bankNote = ' Esse e-mail já tem conta no banco: sai e entra pelo login (ou Esqueci minha senha) para sincronizar.';
+          bankNote = ' Esse e-mail já tem conta no banco: da próxima vez entra pela tela de login ("Já tem conta? Entrar"), não pelo cadastro.';
         }
       } catch (err) {
         bankNote = ' Sem internet agora: a sincronização conecta no próximo login.';
@@ -7900,7 +7914,9 @@
         authError('login-error', 'Sem internet e sem conta neste aparelho. Conecta na internet e tenta de novo.');
         return;
       }
-      authError('login-error', 'E-mail ou senha incorretos. Confere e tenta de novo — ou usa Esqueci minha senha.');
+      authError('login-error', account
+        ? 'E-mail ou senha incorretos. Confere e tenta de novo — ou usa Esqueci minha senha.'
+        : 'E-mail ou senha incorretos. Confere e tenta de novo, usa Esqueci minha senha — ou, se ainda não tem conta, toca em "Ainda não tem conta? Criar conta" abaixo.');
     }
 
     // Recuperação de senha via Supabase Auth (chave pública anon apenas).
@@ -8071,7 +8087,11 @@
           saveSyncSession(null);
           updateAccountUi();
           toggleSidebar(false);
-          showAuthScreen();
+          // Sair da conta volta para a tela de LOGIN (e-mail já
+          // preenchido), nunca para o cadastro.
+          showAuthScreen('login');
+          const pwd = document.getElementById('login-password');
+          if (pwd) { pwd.value = ''; pwd.focus(); }
           showToast('Você saiu da conta. Até logo!');
         }
       );
